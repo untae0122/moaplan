@@ -46,7 +46,7 @@ vercel --prod     # 공개 주소로 배포
 |---|---|
 | `BAZE_API_KEY` | 받은 baze 키 (`baze_…`) |
 | `BAZE_BASE_URL` | `https://api.baze.co/v1/gateway` |
-| `BAZE_MODEL` | `claude-sonnet-5` |
+| `BAZE_MODEL` | `claude-opus-5-5` |
 | `SUPABASE_URL` | 1단계 Project URL |
 | `SUPABASE_ANON_KEY` | 1단계 anon public 키 |
 | `SUPABASE_SERVICE_ROLE_KEY` | 1단계 service_role 키 |

@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 export const ENV = {
   bazeKey: process.env.BAZE_API_KEY || "",
   bazeBase: (process.env.BAZE_BASE_URL || "https://api.baze.co/v1/gateway").replace(/\/$/, ""),
-  bazeModel: process.env.BAZE_MODEL || "claude-sonnet-5",
+  bazeModel: process.env.BAZE_MODEL || "claude-opus-5-5",
   sbUrl: process.env.SUPABASE_URL || "",
   sbAnon: process.env.SUPABASE_ANON_KEY || "",
   sbService: process.env.SUPABASE_SERVICE_ROLE_KEY || "",
