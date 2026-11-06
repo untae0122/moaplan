@@ -1,0 +1,9 @@
+{
+  "name": "moaplan-prototype",
+  "private": true,
+  "type": "module",
+  "description": "모아플랜 AI 자산 설계도 프로토타입 (Vercel + Supabase)",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0"
+  }
+}

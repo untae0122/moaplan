@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f8fc"><title>모아플랜 | AI 자산 설계도</title>
+<meta name="description" content="소득·지출·자산·투자 성향으로 월급 배분과 자산 비중을 설계도 한 장으로.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>:root{
+  --navy:#15233B; --navy2:#22365a; --blue:#1F5FCC; --blue2:#4C7BF0; --sky:#8FB4F0; --sky2:#E8F0FD; --warn:#B9471F; --warnbg:#FCEFE9;
+  --bg:#F6F8FC; --card:#fff; --line:#E7EBF3; --text:#15233B; --sub:#5B6B85; --mute:#98A3B8; --ok:#1E8E5A; --okbg:#E7F6EE;
+  --r:20px; --shadow:0 1px 2px rgba(21,35,59,.04),0 8px 24px rgba(21,35,59,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text);font-family:"Noto Sans KR",system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,textarea,select{font:inherit;color:inherit}
+a{color:var(--blue)}
+.num{font-variant-numeric:tabular-nums}
+
+/* shells */
+.shell.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;background:#fff;border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column;gap:6px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:-.02em;padding:0 8px 18px}
+.logo .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--blue2),var(--blue));display:grid;place-items:center}
+.logo .mark i{width:10px;height:10px;border-radius:50%;background:#fff;display:block}
+.logo small{font-size:10px;color:var(--mute);font-weight:700;letter-spacing:.12em;margin-top:6px}
+.side .cap{font-size:10px;letter-spacing:.14em;color:var(--mute);font-weight:700;padding:6px 10px}
+.nav{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:var(--sub);font-weight:500;font-size:14.5px;width:100%;text-align:left}
+.nav:hover{background:#F3F6FB}
+.nav.on{background:var(--sky2);color:var(--blue);font-weight:700}
+.nav.on::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--blue);margin-left:auto}
+.nav svg{width:19px;height:19px;flex:none}
+.side .grow{flex:1}
+.tipbox{background:#F1F5FD;border-radius:14px;padding:14px;font-size:12.5px;color:var(--sub)}
+.tipbox b{color:var(--blue);display:block;margin-bottom:4px;font-size:12px}
+.userbox{display:flex;align-items:center;gap:10px;padding:14px 6px 0;border-top:1px solid var(--line);margin-top:10px}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--sky2);display:grid;place-items:center;color:var(--blue);font-weight:700;flex:none}
+.userbox .n{font-weight:700;font-size:13.5px}.userbox .e{font-size:11.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px}
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{height:62px;display:flex;align-items:center;gap:10px;padding:0 32px;border-bottom:1px solid var(--line);background:rgba(246,248,252,.85);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20}
+.topbar .crumb{font-size:12.5px;color:var(--mute)}
+.topbar .crumb b{color:var(--sub);font-weight:500}
+.topbar .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--sub)}
+.pill.blue{background:var(--sky2);border-color:transparent;color:var(--blue)}
+.pill.warn{background:var(--warnbg);border-color:transparent;color:var(--warn)}
+.pill.ok{background:var(--okbg);border-color:transparent;color:var(--ok)}
+.content{padding:32px;max-width:1080px;width:100%}
+.foot{padding:22px 32px 90px;font-size:11.5px;color:var(--mute);border-top:1px solid var(--line);margin-top:auto}
+.tabbar{display:none}
+.fab{position:fixed;right:26px;bottom:26px;width:52px;height:52px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(31,95,204,.35);z-index:30}
+.fab svg{width:22px;height:22px}
+
+.shell.entry{min-height:100vh;display:flex;flex-direction:column}
+.shell.entry .topbar{padding:0 28px}
+.entry-body{flex:1;width:100%;max-width:560px;margin:0 auto;padding:28px 20px 80px}
+.entry-body.wide{max-width:1040px}
+
+/* type */
+.eyebrow{font-size:11px;letter-spacing:.14em;font-weight:700;color:var(--blue);text-transform:uppercase;margin-bottom:8px}
+h1.hero{font-size:32px;line-height:1.25;letter-spacing:-.03em;font-weight:800}
+h1.hero em,h2 em{font-style:normal;color:var(--blue)}
+.lead{color:var(--sub);font-size:14px;margin-top:8px}
+h2{font-size:22px;letter-spacing:-.02em;font-weight:800;line-height:1.3}
+h3{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.muted{color:var(--sub)}.mute{color:var(--mute)}.small{font-size:12.5px}.xs{font-size:11.5px}
+.head-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+
+/* cards */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1px solid #EEF1F7;padding:24px}
+.card.tight{padding:18px}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.g-main{grid-template-columns:1.55fr 1fr;align-items:start}
+.stack>*+*{margin-top:16px}
+.herocard{background:linear-gradient(135deg,#5B86F5 0%,var(--blue) 70%);color:#fff;border-radius:var(--r);padding:26px;position:relative;overflow:hidden;box-shadow:0 12px 30px rgba(31,95,204,.25)}
+.herocard::before{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;border:34px solid rgba(255,255,255,.08)}
+.herocard .tag{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600}
+.herocard .big{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.herocard .big small{font-size:18px;font-weight:600;margin-left:3px}
+.herocard .lbl{opacity:.82;font-size:13px}
+.navycard{background:linear-gradient(135deg,#2C4677,var(--navy));color:#fff;border-radius:var(--r);padding:24px;box-shadow:0 12px 30px rgba(21,35,59,.18)}
+.navycard .muted{color:rgba(255,255,255,.72)}
+.iconbox{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--sky2);color:var(--blue);flex:none}
+.iconbox svg{width:20px;height:20px}
+.iconbox.o{background:#FFF1E8;color:#E07A3F}.iconbox.g{background:var(--okbg);color:var(--ok)}.iconbox.w{background:rgba(255,255,255,.15);color:#fff}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 22px;border-radius:14px;font-weight:700;font-size:15px;transition:.15s}
+.btn.full{width:100%}
+.btn.primary{background:var(--blue);color:#fff}.btn.primary:hover{background:#1A52B3}
+.btn.dark{background:var(--navy);color:#fff}
+.btn.soft{background:var(--sky2);color:var(--blue)}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--sub)}
+.btn.white{background:#fff;color:var(--navy)}
+.btn.sm{height:38px;padding:0 14px;font-size:13px;border-radius:11px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.link{color:var(--blue);font-weight:600;font-size:13.5px;display:inline-flex;align-items:center;gap:4px}
+.link.sub{color:var(--sub);font-weight:500}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wrap{flex-wrap:wrap}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}.mt24{margin-top:24px}.mt32{margin-top:32px}
+
+/* forms */
+.field{display:block;margin-top:18px}
+.field .lab{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;margin-bottom:8px}
+.inp{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:0 16px;height:54px;transition:.15s}
+.inp:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px rgba(31,95,204,.1)}
+.inp input{flex:1;border:0;outline:0;background:none;font-size:17px;font-weight:600;min-width:0;height:100%}
+.inp input::placeholder{color:#BCC4D3;font-weight:500}
+.inp em{font-style:normal;color:var(--mute);font-size:14px;margin-left:6px;white-space:nowrap}
+.inp.text input{font-size:15px;font-weight:500}
+.err{color:var(--warn);font-size:12.5px;margin-top:6px;display:flex;gap:5px;align-items:center}
+.warnbox{background:var(--warnbg);color:var(--warn);border-radius:14px;padding:14px 16px;font-size:13.5px;margin-top:14px}
+.infobox{background:#F1F5FD;color:var(--sub);border-radius:14px;padding:14px 16px;font-size:13.5px;margin-top:14px}
+.okbox{background:var(--okbg);color:var(--ok);border-radius:14px;padding:14px 16px;font-size:13.5px;margin-top:14px}
+.help{margin-top:6px;font-size:12.5px;color:var(--sub)}
+.help summary{cursor:pointer;color:var(--blue);font-weight:600;list-style:none;display:inline-block}
+.help summary::-webkit-details-marker{display:none}
+.help p{background:#F6F8FC;border-radius:10px;padding:10px 12px;margin-top:6px}
+.seg{display:flex;background:#EEF2F8;border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;height:44px;border-radius:11px;font-weight:600;color:var(--sub);font-size:14px}
+.seg button.on{background:#fff;color:var(--blue);box-shadow:0 1px 4px rgba(21,35,59,.08)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:14px;color:var(--sub)}
+.chip.on{border-color:var(--blue);background:var(--sky2);color:var(--blue)}
+.chip.sm{padding:7px 12px;font-size:13px}
+.check{display:flex;align-items:center;gap:10px;padding:10px 0;font-size:14px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--blue)}
+.check .opt{color:var(--mute);font-size:12px}
+.check.all{border-bottom:1px solid var(--line);font-weight:700;padding-bottom:14px;margin-bottom:4px}
+.progress{height:6px;background:#E6ECF6;border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .3s}
+.herocard .progress{background:rgba(255,255,255,.25)}.herocard .progress i{background:#fff}
+.steps{display:flex;gap:6px;margin-bottom:22px}
+.steps span{flex:1;font-size:11.5px;color:var(--mute);font-weight:600;padding-top:8px;border-top:3px solid #E1E7F1}
+.steps span.on{color:var(--blue);border-color:var(--blue)}
+.steps span.done{color:var(--sub);border-color:var(--sky)}
+
+/* option list (quiz) */
+.opts{display:grid;gap:10px;margin-top:20px}
+.opt-btn{text-align:left;padding:18px 20px;border-radius:16px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:15px;transition:.12s;display:flex;justify-content:space-between;align-items:center}
+.opt-btn:hover{border-color:var(--sky);background:#FAFCFF}
+.opt-btn.on{border-color:var(--blue);background:var(--sky2);color:var(--blue)}
+.goalcards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.goalcard{border:1.5px solid var(--line);border-radius:16px;padding:16px 12px;background:#fff;text-align:center;font-weight:600;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.goalcard.on{border-color:var(--blue);background:var(--sky2);color:var(--blue)}
+.goalcard .iconbox{width:36px;height:36px}
+
+/* lists */
+.kv{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-bottom:1px solid #F0F3F8;font-size:14px}
+.kv:last-child{border-bottom:0}
+.kv b{font-weight:700}
+.listbtn{display:flex;align-items:center;gap:12px;width:100%;padding:16px 4px;border-bottom:1px solid #F0F3F8;text-align:left;font-size:14.5px;font-weight:500}
+.listbtn:last-child{border-bottom:0}
+.listbtn .sp{flex:1}
+.listbtn svg.chev{width:16px;height:16px;color:var(--mute)}
+.todo{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #F0F3F8}
+.todo:last-child{border-bottom:0}
+.todo .dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:#EEF2F8;color:var(--sub);flex:none}
+.todo.done .dot{background:var(--okbg);color:var(--ok)}
+.todo .t{font-weight:600;font-size:14px}
+.todo.done .t{color:var(--mute)}
+
+/* allocation bar */
+.stackbar{display:flex;height:14px;border-radius:99px;overflow:hidden;gap:2px;background:#EEF2F8}
+.stackbar i{display:block;height:100%}
+.c-safe{background:var(--sky)}.c-ovs{background:var(--blue)}.c-dom{background:var(--navy)}.c-stock{background:#6E86B3}.c-coin{background:#C9A13B}.c-goal{background:#B6C7E6}.c-emg{background:#D9E3F3}.c-free{background:#E5E8EE}
+.legend{display:grid;gap:2px;margin-top:12px}
+.legend .li{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:14px;border-bottom:1px solid #F3F5F9}
+.legend .li:last-child{border-bottom:0}
+.legend .sw{width:12px;height:12px;border-radius:4px;flex:none}
+.legend .li .v{margin-left:auto;font-weight:700}
+.legend .li .pct{color:var(--mute);font-weight:500;font-size:12.5px;width:44px;text-align:right}
+.info-ic{width:22px;height:22px;border-radius:50%;background:#F0F4FB;color:var(--blue);display:inline-grid;place-items:center;font-size:12px;font-weight:700}
+.blur{filter:blur(6px);user-select:none}
+.lock{position:relative}
+.lock .overlay{position:absolute;inset:0;display:grid;place-items:center}
+.lock .overlay span{background:#fff;padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;box-shadow:var(--shadow);display:flex;gap:6px;align-items:center}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.tabs button{padding:12px 16px;font-weight:600;color:var(--mute);border-bottom:2.5px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--navy);border-color:var(--navy)}
+
+.aibox .src{font-size:11px}
+.shimmer{height:12px;border-radius:6px;background:linear-gradient(90deg,#EEF2F8 25%,#F7F9FC 50%,#EEF2F8 75%);background-size:200% 100%;animation:sh 1.2s infinite;margin-top:10px}
+@keyframes sh{to{background-position:-200% 0}}
+details.basis summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.basis summary::-webkit-details-marker{display:none}
+details.basis ol{margin:12px 0 0 18px;font-size:13px;color:var(--sub)}
+details.basis li{margin:6px 0}
+.disclaimer{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:flex-start;margin-top:12px}
+
+/* study cards */
+.scard{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:1px solid var(--line);background:#fff;text-align:left;width:100%}
+.scard:hover{border-color:var(--sky)}
+.scard .t{font-weight:700;font-size:14.5px}.scard .d{font-size:12.5px;color:var(--sub)}
+.scard .badge{margin-left:auto}
+.sec-t{font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.04em;margin:22px 0 10px}
+
+/* chat */
+.chat{display:flex;flex-direction:column;height:calc(100vh - 230px);min-height:480px;padding:0;overflow:hidden}
+.chat-head{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.msgs{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;background:#FBFCFE}
+.msg{max-width:82%;display:flex;gap:10px;align-items:flex-start}
+.msg .bub{padding:12px 15px;border-radius:16px;font-size:14px;background:#fff;border:1px solid var(--line);white-space:pre-wrap}
+.msg.me{align-self:flex-end}
+.msg.me .bub{background:var(--blue);color:#fff;border-color:var(--blue);border-bottom-right-radius:5px}
+.msg.ai .bub{border-top-left-radius:5px}
+.msg .meta{display:flex;gap:10px;font-size:11px;color:var(--mute);margin-top:6px;align-items:center}
+.msg .meta button{font-size:11px;color:var(--mute);text-decoration:underline}
+.bot{width:30px;height:30px;border-radius:10px;background:var(--sky2);color:var(--blue);display:grid;place-items:center;flex:none}
+.bot svg{width:16px;height:16px}
+.composer{border-top:1px solid var(--line);padding:12px 16px;background:#fff}
+.composer .chips{margin-bottom:10px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+.composer .chip{white-space:nowrap}
+.composer form{display:flex;gap:8px}
+.composer input{flex:1;height:48px;border:1.5px solid var(--line);border-radius:14px;padding:0 16px;outline:0}
+.composer input:focus{border-color:var(--blue)}
+.sendbtn{width:48px;height:48px;border-radius:14px;background:var(--blue);color:#fff;display:grid;place-items:center}
+.sendbtn svg{width:18px;height:18px}
+.typing span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--sky);margin:0 2px;animation:bl 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{opacity:.3}}
+table.cmp{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
+table.cmp th{font-weight:600;color:var(--mute);font-size:12px;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left}
+table.cmp td{padding:8px;text-align:right;border-bottom:1px solid #F3F5F9}
+table.cmp td.ch{color:var(--blue);font-weight:700}
+.proposal{background:#fff;border:1.5px solid var(--sky);border-radius:16px;padding:16px;margin-top:10px;white-space:normal}
+.proposal.no{border-color:#F1C8B7}
+
+/* range */
+input[type=range]{width:100%;accent-color:var(--blue);height:28px}
+.periods{display:flex;gap:6px}
+.chart-wrap svg{width:100%;height:auto;display:block}
+
+/* modal & toast */
+.modal-bg{position:fixed;inset:0;background:rgba(21,35,59,.45);z-index:100;display:grid;place-items:center;padding:20px;animation:fi .15s}
+.modal{background:#fff;border-radius:24px;padding:26px;width:100%;max-width:420px;max-height:90vh;overflow:auto;animation:up .2s}
+@keyframes fi{from{opacity:0}}@keyframes up{from{transform:translateY(12px);opacity:0}}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:90vw;animation:up .2s}
+.paybox{border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
+.price{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.survey .scale{display:flex;gap:6px;margin-top:8px}
+.survey .scale button{flex:1;height:40px;border-radius:10px;border:1.5px solid var(--line);font-weight:700;color:var(--sub)}
+.survey .scale button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.toggle{width:46px;height:28px;border-radius:99px;background:#D6DDE8;position:relative;transition:.15s;flex:none}
+.toggle::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.toggle.on{background:var(--blue)}.toggle.on::after{left:21px}
+table.log{width:100%;border-collapse:collapse;font-size:12px}
+table.log td,table.log th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+
+/* landing */
+.landing{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:stretch}
+.landhero{background:linear-gradient(160deg,#1C2E50 0%,var(--navy) 45%,#1F4C9C 100%);color:#fff;border-radius:28px;padding:40px;display:flex;flex-direction:column;min-height:560px;position:relative;overflow:hidden}
+.landhero::after{content:"";position:absolute;right:-90px;bottom:-90px;width:320px;height:320px;border-radius:50%;border:50px solid rgba(143,180,240,.10)}
+.landhero h1{font-size:40px;line-height:1.2;letter-spacing:-.03em;font-weight:800;margin-top:auto}
+.landhero p{color:rgba(255,255,255,.75);margin-top:14px;font-size:15px}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px;position:relative;z-index:1}
+.feat div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;font-size:12.5px;color:rgba(255,255,255,.8)}
+.feat b{display:block;color:#fff;font-size:13.5px;margin-bottom:2px}
+.result-num{font-size:34px;font-weight:800;letter-spacing:-.03em;color:var(--blue);line-height:1.2}
+
+@media (max-width:900px){
+  .shell.app{grid-template-columns:1fr}
+  .side{display:none}
+  .topbar{padding:0 18px;height:56px}
+  .topbar .crumb{display:none}
+  .content{padding:20px 16px}
+  .tabbar{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:40;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:var(--mute);padding:4px 0;font-weight:600}
+  .tabbar button.on{color:var(--blue)}
+  .tabbar svg{width:22px;height:22px}
+  .fab{bottom:82px;right:16px}
+  .foot{padding-bottom:110px}
+  .g2,.g3,.g-main,.landing{grid-template-columns:1fr}
+  h1.hero{font-size:26px}
+  .landhero{min-height:auto;padding:28px}
+  .landhero h1{font-size:30px;margin-top:40px}
+  .chat{height:calc(100vh - 210px)}
+  .herocard .big{font-size:34px}
+}
+@media (max-width:900px){.mobile-hide{display:none}}
+.grid > .card + .card, .grid > * + .card{margin-top:0}
+.shell.app{background:linear-gradient(90deg,#fff 232px,var(--bg) 232px)}
+@media (max-width:900px){.shell.app{background:var(--bg)}}
+.mlogo{display:none;font-weight:800;font-size:17px;align-items:center;gap:6px}
+.mlogo .mark{width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,var(--blue2),var(--blue));display:grid;place-items:center}
+.mlogo .mark i{width:8px;height:8px;border-radius:50%;background:#fff;display:block}
+@media (max-width:900px){.mlogo{display:flex}.chat{height:calc(100vh - 330px);min-height:420px}}
+
+.inp select{flex:1;border:0;outline:0;background:none;font-size:17px;font-weight:600;height:100%;min-width:0;cursor:pointer}
+
+.steps button{flex:1;font-size:11.5px;font-weight:600;padding-top:8px;border-top:3px solid var(--sky);color:var(--sub);text-align:left}.steps button:hover{color:var(--blue);border-color:var(--blue)}
+:root{color-scheme:light}
+input,textarea,select{background-color:#fff;color:var(--text)}
+input::placeholder,textarea::placeholder{color:#A9B3C4}
+.composer input{background:#F6F8FC;border-color:#E3E8F1;color:var(--text)}
+.composer input:focus{background:#fff}
+.inp input,.inp select{background:transparent}
+
+.c-bond{background:#BFD3F6}
+
+.segbar{display:flex;gap:2px;border-radius:10px;overflow:hidden;background:#EEF2F8}
+.segbar i{display:flex;align-items:center;justify-content:center;min-width:3px;font-style:normal;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden}
+.segbar i span{padding:0 6px;overflow:hidden;text-overflow:ellipsis}
+.funnel{height:14px;border-left:2px solid var(--blue);border-right:2px solid var(--blue);border-bottom:2px solid var(--blue);border-radius:0 0 8px 8px;margin-top:4px;opacity:.5}
+.seglegend .li{display:grid;grid-template-columns:12px 1fr auto 72px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #F3F5F9;font-size:13.5px}
+.seglegend .li:last-child{border-bottom:0}
+.seglegend .sw{width:12px;height:12px;border-radius:4px}
+.seglegend .mute{font-size:11.5px;text-align:right}
+.fillrow{padding:14px 0;border-bottom:1px solid #F3F5F9}.fillrow:last-child{border-bottom:0}
+.dotc{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chiplegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--sub)}
+.chiplegend span{display:inline-flex;align-items:center;gap:5px}
+.chiplegend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.chiplegend b{color:var(--text)}.chiplegend em{font-style:normal;color:var(--mute)}
+</style></head><body><div id="app"><div style="min-height:100vh;display:grid;place-items:center;color:#98A3B8;font-size:14px">모아플랜을 불러오는 중…</div></div><div id="modal-root"></div>
+<script>
+// ===== DCOM-4 규칙 엔진 (순수 함수) · 기준값은 RULES 한 곳 (rules.json v1) =====
+const RULES = {
+  version: "v1",
+  price: 1000,
+  emergencyMonths: { employee: 3, freelancer: 6 },
+  emergencyFillMonths: 6,
+  spendCap: 0.8,
+  types: [
+    { key: "stable",     name: "안정형",     max: 20,  risk: 0,  coin: 0,  desc: "원금을 지키는 것이 가장 중요해요. 손실은 되도록 피하고 싶어요." },
+    { key: "stableplus", name: "안정추구형", max: 40,  risk: 20, coin: 0,  desc: "원금은 지키면서 예금보다 조금 더 나은 수익을 바라요." },
+    { key: "neutral",    name: "위험중립형", max: 60,  risk: 40, coin: 0,  desc: "예금보다 나은 수익을 위해 어느 정도 손실은 감수해요." },
+    { key: "active",     name: "적극투자형", max: 80,  risk: 60, coin: 10, desc: "더 큰 수익을 위해 꽤 큰 손실도 견딜 수 있어요." },
+    { key: "aggressive", name: "공격투자형", max: 100, risk: 80, coin: 10, desc: "시장보다 큰 수익을 위해 큰 손실도 감수해요." }
+  ],
+  overseasRatio: 60,
+  bondRatio: 40, // 장기 투자 안전자산 중 채권형 비율 (나머지 예적금)
+  indexMin: 70,
+  stockMax: 20,
+  goalShortMonths: 36,
+  goalMidMonths: 84,
+  returns: { safe: 3, risky: { bear: 0, base: 5, bull: 8 } },
+  driftAlert: 10,
+  checkinAlertDays: 35,
+  points: { purchase: 20, checkin: 2, ask: 1, apply: 3 }
+};
+
+const ceil = Math.ceil, round = Math.round;
+
+function classifyRisk(answers) {
+  const score = answers.reduce((a, b) => a + b, 0);
+  let idx;
+  if (answers[2] === 5 && score <= 40) idx = 0;
+  else if (score <= 20) idx = 0;
+  else if (score <= 40) idx = 1;
+  else if (score <= 60) idx = 2;
+  else if (score <= 80) idx = 3;
+  else idx = 4;
+  return { score, typeIndex: idx, type: RULES.types[idx] };
+}
+
+function fvMonthly(v0, c, annualPct, months) {
+  const r = annualPct / 100 / 12;
+  if (r === 0) return v0 + c * months;
+  const g = Math.pow(1 + r, months);
+  return v0 * g + c * (g - 1) / r;
+}
+
+// RQ-1 무료 진단
+function diagnose(income, spend, saved) {
+  const S = income - spend;
+  const spendFirst = S <= 0 || spend > income * RULES.spendCap;
+  const tenYear = S > 0 ? fvMonthly(saved, S, RULES.returns.safe, 120) : saved;
+  return { S, spendFirst, tenYear: round(tenYear) };
+}
+
+function goalRiskPct(months, typeRisk) {
+  if (months <= RULES.goalShortMonths) return 0;
+  if (months <= RULES.goalMidMonths) return typeRisk / 2;
+  return typeRisk;
+}
+
+function defaultOpts() {
+  return { overseas: RULES.overseasRatio, stockPct: 0, coinPct: 0, riskPct: null, longTerm: null, goalMonthly: null };
+}
+
+// RQ-7 설계도 계산 (SSRD A.2 순서)
+function computeBlueprint(input) {
+  const { profile: p, assets: a, risk, goal } = input;
+  const opts = Object.assign(defaultOpts(), input.opts || {});
+  const type = RULES.types[risk.typeIndex];
+  const living = p.fixed + p.living;
+  const S = p.income - p.fixed - p.living - (p.debt || 0);
+  const out = { rulesVersion: RULES.version, S, typeIndex: risk.typeIndex, typeName: type.name, opts, basis: [] };
+  out.basis.push(`월 여유자금 = 세후 ${p.income} − 고정 ${p.fixed} − 생활비 ${p.living} − 대출 ${p.debt || 0} = ${S}만 원`);
+  if (S <= 0 || living > p.income * RULES.spendCap) {
+    out.status = "spend_first";
+    out.spendRatio = round(living / p.income * 100);
+    return out;
+  }
+  const k = RULES.emergencyMonths[p.incomeType] || 3;
+  const E = living * k;
+  const savings = a.savings || 0;
+  const emergencyMet = savings >= E;
+  const A = Math.max(0, savings - E);
+  out.E = E; out.k = k; out.savings = savings; out.emergencyMet = emergencyMet; out.A = A;
+  out.basis.push(`비상금 목표 = 생활비 합계 ${living} × ${k}개월(${p.incomeType === "freelancer" ? "프리랜서·자영업" : "직장인"}) = ${E}만 원 → 예적금 ${savings}만 원으로 ${emergencyMet ? "이미 충족" : "부족 " + (E - savings) + "만 원"}`);
+
+  // 목표
+  let P = 0;
+  out.goal = null;
+  if (goal && goal.amount > 0 && goal.months > 0) {
+    const need = Math.max(0, goal.amount - A - (goal.deposited || 0));
+    P = ceil(need / goal.months);
+    if (opts.goalMonthly != null) P = Math.max(P, opts.goalMonthly);
+    if (P > S) {
+      out.status = "goal_infeasible";
+      out.alternatives = {
+        need: P,
+        extendMonths: ceil(need / S),
+        reduceAmount: A + (goal.deposited || 0) + S * goal.months
+      };
+      return out;
+    }
+    const gr = goalRiskPct(goal.months, type.risk);
+    const gRisky = round(P * gr / 100);
+    out.goal = { name: goal.name, amount: goal.amount, months: goal.months, monthly: P, riskPct: gr, safe: P - gRisky, risky: gRisky, existing: A + (goal.deposited || 0) };
+    out.basis.push(`목표 월저축 = ⌈(${goal.amount} − 기존 ${A + (goal.deposited || 0)}) ÷ ${goal.months}개월⌉ = ${P}만 원 · 기한 ${goal.months}개월 → 위험자산 ${gr}%`);
+  }
+
+  // 비상금 적립
+  const emerg = emergencyMet ? 0 : Math.min(S - P, ceil((E - savings) / RULES.emergencyFillMonths));
+  out.emergMonthly = emerg;
+  if (!emergencyMet) out.basis.push(`비상금 적립 = min(남는 돈 ${S - P}, ⌈부족분 ${E - savings} ÷ 6⌉) = ${emerg}만 원`);
+
+  // 장기 투자
+  const room = S - P - emerg;
+  let L = room;
+  if (opts.longTerm != null) L = Math.min(Math.max(0, opts.longTerm), room);
+  out.room = room; out.L = L; out.free = room - L;
+  const capRisk = type.risk;
+  const riskPct = opts.riskPct != null ? Math.min(opts.riskPct, capRisk) : capRisk;
+  const R = round(L * riskPct / 100);
+  const coinPct = Math.min(opts.coinPct, type.coin);
+  const stockPct = Math.min(opts.stockPct, RULES.stockMax);
+  const coin = round(R * coinPct / 100);
+  const stock = round(R * stockPct / 100);
+  const index = R - coin - stock;
+  const overseas = round(index * opts.overseas / 100);
+  const domestic = index - overseas;
+  const bond = round((L - R) * RULES.bondRatio / 100);
+  Object.assign(out, { riskPct, capRisk, safe: L - R, safeDeposit: L - R - bond, bond, risky: R, overseas, domestic, stock, coin, coinPct, stockPct });
+  out.basis.push(`장기 투자 = 남은 돈 ${L}만 원 → ${type.name} 위험자산 ${riskPct}% (상한 ${capRisk}%) = 위험 ${R} · 안전 ${L - R}`);
+  out.basis.push(`안전자산 ${L - R} = 예적금 ${L - R - bond} + 채권형 ${bond} (${100 - RULES.bondRatio} : ${RULES.bondRatio})`);
+  out.basis.push(`위험자산 ${R} = 지수형(해외 ${opts.overseas} : 국내 ${100 - opts.overseas}) ${index}` + (stock ? ` + 개별 주식 ${stock}` : "") + (coin ? ` + 코인 ${coin}` : "") + ` · 지수형 ${RULES.indexMin}% 이상 유지`);
+  out.status = "ok";
+
+  const order = [];
+  order.push(emergencyMet ? { text: `비상금 ${E}만 원`, done: true, note: "완료" } : { text: `비상금 매달 ${emerg}만 원씩 ${E}만 원까지 채우기`, done: false });
+  if (out.goal) order.push({ text: `월급날 ${out.goal.name} ${P}만 원 따로 떼기`, done: false });
+  if (L > 0) order.push({ text: `장기 투자 ${L}만 원 매달 나눠 사기`, done: false });
+  out.order = order;
+  return out;
+}
+
+// 버킷 목록 (체크인·비교에 사용)
+function buckets(bp) {
+  const list = [];
+  if (bp.emergMonthly > 0) list.push({ key: "emergency", label: "비상금", plan: bp.emergMonthly });
+  if (bp.goal) list.push({ key: "goal", label: bp.goal.name, plan: bp.goal.monthly });
+  const dep = bp.safeDeposit != null ? bp.safeDeposit : bp.safe, bond = bp.bond || 0;
+  if (dep > 0) list.push({ key: "safe", label: "예적금", plan: dep });
+  if (bond > 0) list.push({ key: "bond", label: "채권형", plan: bond });
+  if (bp.overseas > 0) list.push({ key: "overseas", label: "해외 지수형", plan: bp.overseas });
+  if (bp.domestic > 0) list.push({ key: "domestic", label: "국내 지수형", plan: bp.domestic });
+  if (bp.stock > 0) list.push({ key: "stock", label: "개별 주식", plan: bp.stock });
+  if (bp.coin > 0) list.push({ key: "coin", label: "코인", plan: bp.coin });
+  return list;
+}
+
+// RQ-9 미래 자산 (장기 투자 버킷 기준, 월 복리)
+function simulateFuture(bp, months, longTermOverride) {
+  const L = longTermOverride != null ? longTermOverride : bp.L;
+  const riskPct = bp.riskPct;
+  const R = round(L * riskPct / 100), Sf = L - R;
+  const res = { months, L, safe: Sf, risky: R, series: { bear: [], base: [], bull: [] }, paid: [] };
+  for (let m = 0; m <= months; m++) {
+    const safeV = fvMonthly(0, Sf, RULES.returns.safe, m);
+    for (const sc of ["bear", "base", "bull"]) res.series[sc].push(safeV + fvMonthly(0, R, RULES.returns.risky[sc], m));
+    res.paid.push(L * m);
+  }
+  res.at = (m, sc) => round(res.series[sc][m]);
+  return res;
+}
+
+// RQ-10 체크인 조정안
+function adjustAfterCheckin(bp, rec, goalState) {
+  const diffs = buckets(bp).map(b => ({ ...b, actual: rec[b.key] != null ? rec[b.key] : b.plan, diff: (rec[b.key] != null ? rec[b.key] : b.plan) - b.plan }));
+  const short = diffs.filter(d => d.diff < 0);
+  const options = [];
+  const goalD = diffs.find(d => d.key === "goal");
+  if (goalD && goalD.diff < 0 && bp.goal) {
+    const lack = -goalD.diff;
+    const remainMonths = Math.max(1, goalState.monthsLeft);
+    const remain = bp.goal.amount - goalState.existing - goalState.depositedAfter;
+    const newMonthly = ceil(remain / remainMonths);
+    options.push({ id: "spread", title: `다음 달부터 ${bp.goal.name} 월 ${newMonthly}`, desc: `남은 ${remain}만 원을 ${remainMonths}개월에 나눠 채우기`, apply: { goalMonthly: newMonthly } });
+    if (bp.L >= lack) options.push({ id: "borrow", title: `다음 달만 장기 투자 ${bp.L - lack}`, desc: `${bp.goal.name}에 ${lack} 먼저 채우기`, apply: { nextMonth: { goal: bp.goal.monthly + lack, longTermCut: lack } } });
+  } else if (short.length) {
+    const lack = short.reduce((s, d) => s - d.diff, 0);
+    options.push({ id: "fill", title: `다음 달에 ${lack}만 원 더 채우기`, desc: short.map(s => s.label).join(", ") + "에 나눠 넣기", apply: { nextMonth: { extra: lack } } });
+    options.push({ id: "skip", title: "이번 달은 그대로 두기", desc: "장기 투자는 쉬어 가도 괜찮아요. 꾸준함이 더 중요해요.", apply: {} });
+  }
+  return { diffs, short, options };
+}
+
+// RQ-12 / ONRQ-5 조정 요청 검사 (AI 도구 adjust_blueprint가 호출)
+function validateProposal(input, currentBp, req) {
+  const type = RULES.types[currentBp.typeIndex];
+  const opts = Object.assign(defaultOpts(), currentBp.opts);
+  const t = req.change_type, target = req.target, v = req.value;
+  const no = reason => ({ allowed: false, reason, before: currentBp });
+  if (t === "ratio" && /해외|국내|overseas|domestic/.test(target)) {
+    let ov = /국내|domestic/.test(target) && !/해외/.test(target) ? 100 - v : v;
+    if (ov < 0 || ov > 100) return no("비율은 0~100% 사이로 정할 수 있어요.");
+    opts.overseas = ov;
+  } else if ((t === "add_asset" || t === "ratio") && /코인|coin/.test(target)) {
+    if (type.coin === 0) return no(`${type.name}은 코인이 빠져 있어요. 가격 변동이 주식보다 훨씬 커서, 적극투자형 이상에서만 위험자산의 최대 10%까지 담을 수 있어요. 투자 성향을 바꾸면 담을 수 있어요.`);
+    const pct = v == null ? type.coin : v;
+    if (pct > type.coin) return no(`코인은 위험자산의 최대 ${type.coin}%까지예요. ${type.coin}%로 맞춰 볼 수 있어요.`);
+    if (pct + opts.stockPct > 100 - RULES.indexMin) return no(`지수형을 ${RULES.indexMin}% 이상 유지해야 해서 개별 주식과 코인을 합쳐 ${100 - RULES.indexMin}%까지만 담을 수 있어요.`);
+    opts.coinPct = pct;
+  } else if ((t === "add_asset" || t === "ratio") && /개별|주식|stock/.test(target)) {
+    if (type.risk === 0) return no(`${type.name}은 위험자산이 0%라 개별 주식을 담을 수 없어요.`);
+    const pct = v == null ? RULES.stockMax : v;
+    if (pct > RULES.stockMax) return no(`개별 주식은 위험자산의 최대 ${RULES.stockMax}%까지예요.`);
+    if (pct + opts.coinPct > 100 - RULES.indexMin) return no(`지수형을 ${RULES.indexMin}% 이상 유지해야 해요.`);
+    opts.stockPct = pct;
+  } else if (t === "remove_asset") {
+    if (/코인|coin/.test(target)) opts.coinPct = 0;
+    else if (/개별|주식|stock/.test(target)) opts.stockPct = 0;
+    else return no("뺄 수 있는 항목은 개별 주식, 코인이에요.");
+  } else if (t === "ratio" && /안전|위험|risk|safe/.test(target)) {
+    const riskPct = /안전|safe/.test(target) ? 100 - v : v;
+    if (riskPct > type.risk) return no(`${type.name}의 위험자산 상한은 ${type.risk}%예요. 더 올리려면 투자 성향을 바꿔 주세요.`);
+    if (riskPct < 0) return no("비율은 0~100% 사이로 정할 수 있어요.");
+    opts.riskPct = riskPct;
+  } else if (t === "long_term_amount") {
+    if (v < 0) return no("금액은 0 이상이어야 해요.");
+    if (v > currentBp.room) return no(`장기 투자에 쓸 수 있는 돈은 월 ${currentBp.room}만 원까지예요. 더 넣으면 ${currentBp.goal ? currentBp.goal.name + "이 줄어 기한을 못 지켜요" : "여유자금을 넘어요"}.`);
+    opts.longTerm = v;
+  } else {
+    return no("이 요청은 설계도 조정 도구로 바꿀 수 없어요.");
+  }
+  const after = computeBlueprint({ ...input, opts });
+  if (after.status !== "ok") return no("조정하면 설계도를 계산할 수 없어요.");
+  if (after.risky > round(after.L * type.risk / 100) + 0.5 || after.coinPct > type.coin) return no("성향 상한을 넘어요.");
+  return { allowed: true, before: currentBp, after, reason: `성향 상한 안이에요 (위험 ${type.risk}%${type.coin ? ", 코인 위험자산의 " + type.coin + "%" : ""})` };
+}
+
+if (false) module.exports = { RULES, classifyRisk, diagnose, computeBlueprint, simulateFuture, adjustAfterCheckin, validateProposal, buckets, fvMonthly };
+
+// ===== 저장소 (프로토타입: 브라우저 저장. 실제 서비스는 Supabase · SSAD 7.1) =====
+const LS_KEY = "moaplan-proto-v1";
+let DB = { users: {}, session: null, anon: [], dayOffset: 0, lastDiag: null };
+let memoryOnly = false;
+try { const raw = localStorage.getItem(LS_KEY); if (raw) DB = Object.assign(DB, JSON.parse(raw)); } catch (e) { memoryOnly = true; }
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) { memoryOnly = true; } }
+
+const ui = { screen: "landing", form: {}, err: {}, tab: "plan", modal: null, period: 120, slider: null, chatBusy: false, explaining: {}, quizIdx: 0, quiz: [], confirm: {} };
+const F = ui.form;
+
+// ===== 날짜 (테스트 도구로 시간 이동 가능) =====
+function now() { return new Date(Date.now() + DB.dayOffset * 86400000); }
+function monthKey(d = now()) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
+function addMonths(key, n) { let [y, m] = key.split("-").map(Number); m += n; y += Math.floor((m - 1) / 12); m = ((m - 1) % 12 + 12) % 12 + 1; return y + "-" + String(m).padStart(2, "0"); }
+function monthsBetween(a, b) { const [y1, m1] = a.split("-").map(Number), [y2, m2] = b.split("-").map(Number); return (y2 - y1) * 12 + (m2 - m1); }
+function monthLabel(key) { const [y, m] = key.split("-").map(Number); return `${y}년 ${m}월`; }
+function mLabel(key) { return Number(key.split("-")[1]) + "월"; }
+function daysSince(ts) { return Math.floor((now().getTime() - ts) / 86400000); }
+function dateStr(ts) { const d = new Date(ts); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; }
+
+// ===== 포맷 =====
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function won(n) { n = Math.round(n); const neg = n < 0; n = Math.abs(n); let s; if (n >= 10000) { const e = Math.floor(n / 10000), r = n % 10000; s = `${e}억${r ? " " + r.toLocaleString() + "만" : ""} 원`; } else s = n.toLocaleString() + "만 원"; return (neg ? "−" : "") + s; }
+function approx(n, unit = 100) { return "약 " + won(Math.round(n / unit) * unit); }
+function floorWon(n, unit = 100) { return won(Math.floor(n / unit) * unit); }
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+
+// ===== 아이콘 =====
+const I = {
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  set: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
+  send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>',
+  bot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 14h.01M15 14h.01"/></svg>',
+  chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>',
+  back: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg>',
+  check: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M16 13h2M3 10h18"/></svg>',
+  ring: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 7 6 3h12l-2 4"/><circle cx="12" cy="15" r="6"/></svg>',
+  house: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg>',
+  bulb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/></svg>',
+  spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>',
+  alert: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7"/></svg>',
+  msg: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 5h16v11H8l-4 4z"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  arrow: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>'
+};
+
+// ===== 콘텐츠: 투자 공부 카드 (DCOM-8, 팀 작성 · 출처 필수) =====
+const SRC = {
+  toss: ["토스피드 — 비상금 규모", "https://toss.im/tossfeed/article/before-quit-your-job"],
+  bokjiro: ["복지로 — 예금보호한도 1억 원", "https://www.bokjiro.go.kr/ssis-tbu/cms/pc/news/promotion/1308414_1118.html"],
+  frism: ["프리즘 — 한국·미국 증시 장기 수익률", "https://www.frism.io/byeondongseong-keun-hangugjeungsi-eoddeohge-tujahaeyahalgga/"],
+  investing: ["인베스팅닷컴 — S&P500 장기 보유", "https://kr.investing.com/analysis/article-200430751"],
+  samsung: ["삼성자산운용 — ETF 기초", "https://www.samsungfund.com/etf/insight/guide/view01.do"],
+  benzinga: ["Benzinga — 적립식 투자", "https://www.benzinga.com/money/what-is-dollar-cost-averaging"],
+  dailian: ["데일리안 — 금감원 ETF 투자 유의사항", "https://www.dailian.co.kr/news/view/1546451/"],
+  vanguard: ["Vanguard — 목표시점 펀드 글라이드패스", "https://workplace.vanguard.com/investment/strategies/tdf-glide-path.html"]
+};
+const CARDS = {
+  savings: { title: "예금·적금", tag: "안전자산", short: "원금을 지키는 돈의 집",
+    trend: "정해진 이자가 붙고 가격이 오르내리지 않아요. 은행마다 1인당 1억 원까지 예금자보호를 받아요.",
+    risk: "물가가 이자보다 빨리 오르면 돈의 실제 가치가 줄 수 있어요. 중간에 깨면 약속한 이자를 다 못 받아요.",
+    src: ["bokjiro", "toss"] },
+  bond: { title: "채권형 펀드·ETF", tag: "안전자산", short: "예금보다 조금 더, 변동은 작게",
+    trend: "나라나 회사에 돈을 빌려주고 이자를 받는 자산이에요. 주식보다 가격 변동이 작아 안전자산 쪽에 담아요.",
+    risk: "금리가 오르면 가격이 잠깐 내려갈 수 있어요. 예금처럼 원금이 보호되지는 않아요.",
+    src: ["vanguard"] },
+  overseas: { title: "해외 지수형 펀드·ETF", tag: "위험자산", short: "해외 시장 전체에 나눠 담기",
+    trend: "미국 대표 500개 기업 지수(S&P500)는 1981년 이후 원화 기준 연 8.6% 정도 올랐어요. 하나만 사도 여러 기업에 나눠 담는 효과가 있어요.",
+    risk: "환율이 움직이면 원화 금액이 함께 오르내려요. 지수도 손실이 나는 해가 있어요.",
+    src: ["frism", "investing", "samsung"] },
+  domestic: { title: "국내 지수형 펀드·ETF", tag: "위험자산", short: "우리나라 시장 전체에 나눠 담기",
+    trend: "코스피·코스닥 같은 국내 지수를 따라가요. 환율 영향이 없고 원화로 바로 사고팔 수 있어요.",
+    risk: "국내 증시는 해외보다 오르내림이 크고 장기 수익률도 들쭉날쭉했어요. 한 나라에만 담으면 그 나라 경기에 크게 흔들려요.",
+    src: ["frism", "samsung"] },
+  stock: { title: "개별 주식", tag: "위험자산", short: "한 회사에 직접 투자",
+    trend: "회사가 크게 성장하면 지수보다 수익이 클 수 있어요. 그래서 설계도에서는 위험자산의 20%까지만 담아요.",
+    risk: "회사 하나의 사정으로 크게 떨어질 수 있어요. 여러 회사에 나눠 담은 지수형보다 위험이 훨씬 커요.",
+    src: ["investing"] },
+  coin: { title: "코인", tag: "위험자산", short: "변동이 가장 큰 자산",
+    trend: "가격이 짧은 기간에 크게 오르기도 해요. 그래서 적극투자형 이상만, 위험자산의 10%까지 담아요.",
+    risk: "하루에도 수십 % 움직일 수 있고, 예금자보호나 투자자 보호 장치가 약해요. 잃어도 괜찮은 금액만 담아요.",
+    src: ["dailian"] },
+  dca: { title: "꾸준히 나눠 사기 (적립식)", tag: "공통", short: "타이밍 대신 꾸준함",
+    trend: "매달 같은 날 같은 금액으로 사면, 비쌀 때는 적게 싸게 살 때는 많이 사게 돼 평균 단가가 고르게 맞춰져요.",
+    risk: "적립식도 손실을 막아 주지는 않아요. 떨어질 때 멈추지 않고 이어가는 것이 핵심이에요.",
+    src: ["benzinga"] },
+  diversify: { title: "나눠 담기 (분산)", tag: "공통", short: "한쪽이 흔들려도 버티게",
+    trend: "안전자산과 위험자산, 해외와 국내로 나누면 한쪽이 떨어질 때 다른 쪽이 버텨 줘요. 설계도가 비중을 나누는 이유예요.",
+    risk: "분산해도 시장 전체가 떨어지는 해에는 함께 손실이 나요. 비중이 틀어지면 다시 맞춰야 해요.",
+    src: ["vanguard", "samsung"] },
+  cost: { title: "비용과 유혹 조심", tag: "공통", short: "수수료·잦은 매매·유행",
+    trend: "수수료와 잦은 사고팔기는 장기 수익을 조금씩 갉아먹어요. 레버리지·인버스처럼 구조가 복잡한 상품은 장기 보유에 맞지 않아요.",
+    risk: "SNS의 '지금 사야 한다'는 말에 설계도 밖으로 나가는 순간 계획이 무너져요.",
+    src: ["dailian"] }
+};
+// ----- 자산 설계 기초 카드 (돈을 나누는 원리) -----
+const DESIGN_KEYS = ["roles", "emergency", "budget", "goaltime", "riskprofile", "order", "rebalance"];
+Object.assign(SRC, {
+  stash: ["Stash — 50/30/20 규칙", "https://www.stash.com/learn/the-50-30-20-budget-rule-explained/"],
+  kiwoom: ["키움증권 — 투자성향 점수와 상품 위험등급", "https://www.kiwoom.com/wm/common/commFundRankInfoPop"],
+  kb: ["KB Think — 투자성향별 가능 위험등급", "https://kbthink.com/investment/101/investment-profile.html"]
+});
+Object.assign(CARDS, {
+  roles: { title: "돈의 역할 나누기", tag: "자산 설계", short: "지킬 돈 · 쓸 돈 · 불릴 돈",
+    trend: "같은 100만 원도 언제 쓸 돈이냐에 따라 둘 곳이 달라요. 설계도는 먼저 비상금(지킬 돈), 목표 자금(쓸 돈), 장기 자산(불릴 돈)으로 나누고, 불릴 돈 안에서만 투자 비중을 정해요. 자산 설계는 투자보다 넓은 개념이에요.",
+    risk: "역할을 나누지 않고 한 통장에 두면, 급할 때 손실 난 투자금을 깨거나 반대로 오래 둘 돈을 예금에만 묶어 두게 돼요.",
+    src: ["vanguard", "toss"] },
+  emergency: { title: "비상금", tag: "자산 설계", short: "생활비 3~6개월치를 먼저",
+    trend: "갑자기 일이 끊기거나 큰 지출이 생겨도 버틸 수 있는 돈이에요. 직장인은 생활비 3개월, 소득이 불규칙한 프리랜서·자영업은 6개월을 기준으로 해요. 언제든 꺼낼 수 있는 예적금에 둬요.",
+    risk: "비상금 없이 투자부터 하면, 급하게 돈이 필요할 때 하필 가격이 떨어진 투자금을 팔아야 할 수 있어요.",
+    src: ["toss"] },
+  budget: { title: "50/30/20 규칙", tag: "자산 설계", short: "필요 · 원하는 것 · 저축",
+    trend: "세후 소득의 50%는 꼭 필요한 지출, 30%는 원하는 지출, 20%는 저축·투자에 쓰는 간단한 기준이에요. 딱 맞출 필요는 없고, 내 지출이 어디쯤인지 보는 잣대로 써요.",
+    risk: "생활비가 소득의 80%를 넘으면 돈을 나눠도 실행하기 어려워요. 그래서 모아플랜은 이럴 때 설계도보다 지출 점검을 먼저 안내해요.",
+    src: ["stash"] },
+  goaltime: { title: "목표 기한과 자산", tag: "자산 설계", short: "언제 쓸 돈인지가 먼저",
+    trend: "곧 쓸 돈일수록 가격이 오르내리는 자산에 두면 안 돼요. 모아플랜은 3년 이하 목표는 위험자산 0%, 3~7년은 성향 비중의 절반, 7년이 넘으면 성향대로 둬요. 기한이 다가올수록 안전하게 옮기는 목표시점 펀드와 같은 원리예요.",
+    risk: "결혼·전세 자금을 위험자산에 넣었다가 쓰기 직전에 떨어지면 목표 자체가 흔들려요.",
+    src: ["vanguard"] },
+  riskprofile: { title: "투자 성향", tag: "자산 설계", short: "손실을 얼마나 견딜 수 있나",
+    trend: "성향은 수익을 얼마나 원하는지보다 손실을 얼마나 견딜 수 있는지로 정해요. 성향에 따라 장기 자산 중 위험자산 상한이 0~80%로 정해지고, 급한 돈에는 성향이 적용되지 않아요.",
+    risk: "남들 수익만 보고 내 성향보다 공격적으로 담으면, 떨어질 때 못 견디고 가장 나쁜 시점에 팔게 되기 쉬워요.",
+    src: ["kiwoom", "kb"] },
+  order: { title: "순서대로 먼저 떼기", tag: "자산 설계", short: "월급날 나누고 남은 돈으로 생활",
+    trend: "쓰고 남은 돈을 모으는 게 아니라, 월급이 들어오면 비상금 → 목표 → 장기 자산 순서로 먼저 떼어 두고 남은 돈으로 생활해요. 자동이체를 걸어 두면 매달 따로 결심할 필요가 없어요.",
+    risk: "쓰고 남은 돈을 모으려 하면 달마다 금액이 들쭉날쭉해져서 계획대로 가기 어려워요.",
+    src: ["stash"] },
+  rebalance: { title: "점검과 다시 맞추기", tag: "자산 설계", short: "한 달에 한 번 확인",
+    trend: "가격이 오르내리면 실제 비중이 설계와 달라져요. 한 달에 한 번 체크인으로 확인하고, 10%p 넘게 벌어지면 새로 넣는 돈을 부족한 쪽에 먼저 넣어 다시 맞춰요.",
+    risk: "많이 오른 자산을 그대로 두면, 처음 정한 것보다 훨씬 위험한 상태가 되어 있는 줄 모르고 지내게 돼요.",
+    src: ["vanguard"] }
+});
+function designRole(key, bp) {
+  if (!bp) return null;
+  const u = me(), p = u && u.profile;
+  const save = (bp.emergMonthly || 0) + (bp.goal ? bp.goal.safe : 0) + (bp.safe || 0), inv = (bp.goal ? bp.goal.risky : 0) + (bp.risky || 0);
+  switch (key) {
+    case "roles": return `월 ${bp.S}만 원 = ${bp.emergMonthly ? `비상금 ${bp.emergMonthly} · ` : ""}${bp.goal ? `${bp.goal.name} ${bp.goal.monthly} · ` : ""}장기 자산 ${bp.L}. 이 중 저축·안전자산 ${save} (${pct(save, bp.S)}%), 투자 ${inv} (${pct(inv, bp.S)}%)예요.`;
+    case "emergency": return `${bp.k}개월 생활비 ${bp.E}만 원 · ${bp.emergencyMet ? "예적금으로 이미 채워져 있어요" : `매달 ${bp.emergMonthly}만 원씩 채우는 중이에요`}`;
+    case "budget": if (!p) return null; { const sp = p.fixed + p.living; return `지출 ${sp}만 원 = 소득의 ${pct(sp, p.income)}% · 저축·투자로 나눌 돈 ${bp.S}만 원 = 소득의 ${pct(bp.S, p.income)}%`; }
+    case "goaltime": return bp.goal ? `${bp.goal.name}은 ${bp.goal.months}개월 뒤에 쓸 돈이라 위험자산 ${bp.goal.riskPct}%로 뒀어요.` : "기한이 정해진 목표가 없어서 여유자금을 장기 자산으로 설계했어요.";
+    case "riskprofile": return `${bp.typeName} · 장기 자산 중 위험자산 상한 ${bp.capRisk}% (지금 ${bp.riskPct}%)`;
+    case "order": return bp.order.map((o, i) => `${i + 1}. ${o.text}`).join("  ");
+    case "rebalance": return `설계 비중 안전 ${100 - bp.riskPct}% · 위험 ${bp.riskPct}%. 홈에서 실제 비중과 비교해요.`;
+  }
+  return null;
+}
+function cardRole(key, bp) {
+  if (DESIGN_KEYS.includes(key)) return designRole(key, bp) || "설계도를 만들면 내 숫자로 보여요.";
+  if (!bp) return "설계도를 만들면 내 설계도에서의 역할이 보여요.";
+  const L = bp.L || 0;
+  const dep = bp.safeDeposit != null ? bp.safeDeposit : bp.safe;
+  const m = { savings: bp.goal ? `${bp.goal.name} 월 ${bp.goal.monthly}만 원${bp.goal.riskPct ? "의 대부분" : ""}과 안전자산 중 예적금 ${dep}만 원을 담아요.` : `안전자산 중 예적금 ${dep}만 원을 담아요.`,
+    bond: bp.bond ? `안전자산의 ${RULES.bondRatio}%, 월 ${bp.bond}만 원` : "지금 설계도에는 없어요.",
+    overseas: `위험자산의 ${pct(bp.overseas, bp.risky)}%, 월 ${bp.overseas}만 원`,
+    domestic: `위험자산의 ${pct(bp.domestic, bp.risky)}%, 월 ${bp.domestic}만 원`,
+    stock: bp.stock ? `위험자산의 ${bp.stockPct}%, 월 ${bp.stock}만 원` : "지금 설계도에는 없어요. 관심 있으면 AI 질문에서 위험자산의 20%까지 넣을 수 있어요.",
+    coin: bp.coin ? `위험자산의 ${bp.coinPct}%, 월 ${bp.coin}만 원` : (RULES.types[bp.typeIndex].coin ? "지금은 없어요. 위험자산의 10%까지 넣을 수 있어요." : `${bp.typeName}은 코인이 빠져 있어요.`),
+    dca: L ? `장기 투자 ${L}만 원을 매달 같은 날 나눠 사요.` : "장기 투자를 시작하면 적용돼요.",
+    diversify: `장기 투자 ${L}만 원 = 안전 ${bp.safe} (예적금 ${dep} · 채권형 ${bp.bond || 0}) · 위험 ${bp.risky}${bp.risky ? ` (해외 지수형 ${bp.overseas} · 국내 지수형 ${bp.domestic})` : ""}`,
+    cost: "설계도는 자산 종류까지만 정해요. 상품은 수수료가 낮은 것을 직접 골라요." };
+  return m[key];
+}
+function bpCardKeys(bp) {
+  const k = ["savings"];
+  if (bp && bp.bond) k.push("bond");
+  if (bp && bp.overseas) k.push("overseas");
+  if (bp && bp.domestic) k.push("domestic");
+  if (bp && bp.stock) k.push("stock");
+  if (bp && bp.coin) k.push("coin");
+  return k;
+}
+
+// ===== 사용자 =====
+function me() { return DB.session ? DB.users[DB.session.email] : null; }
+function points(u = me()) { return u ? u.points.reduce((s, p) => s + p.delta, 0) : 0; }
+function addPoints(delta, reason) { me().points.push({ delta, reason, at: now().getTime() }); }
+function activeBp(u = me()) { return u ? (u.blueprints.find(b => b.status === "active") || null) : null; }
+function draftBp(u = me()) { return u ? (u.blueprints.filter(b => b.status === "draft").slice(-1)[0] || null) : null; }
+function nick(u = me()) { return u ? (u.nick || "회원") : ""; }
+
+// ===== 이벤트 기록 (RQ-13 · DCOM-10) =====
+const anonId = (() => { try { let a = localStorage.getItem("moa-anon"); if (!a) { a = "a" + Math.random().toString(36).slice(2, 9); localStorage.setItem("moa-anon", a); } return a; } catch (e) { return "a-mem"; } })();
+function log(name, props = {}) {
+  const ev = { t: now().getTime(), name, props, anon: anonId };
+  const u = me();
+  if (u) { if (u.consent && u.consent.analytics) { u.events.push(ev); save(); } }
+  else { DB.anon.push(ev); if (DB.anon.length > 200) DB.anon.shift(); save(); }
+}
+
+// ===== 입력 =====
+function collect() {
+  document.querySelectorAll("[data-f]").forEach(el => {
+    const k = el.dataset.f;
+    if (el.type === "checkbox") F[k] = el.checked;
+    else if (el.type === "number" || el.dataset.num) F[k] = el.value === "" ? "" : Number(el.value);
+    else F[k] = el.value;
+  });
+  if (F.dlYear && F.dlMonth) F.deadline = F.dlYear + "-" + String(F.dlMonth).padStart(2, "0");
+}
+const errHtml = k => ui.err[k] ? `<div class="err">${I.alert}${esc(ui.err[k])}</div>` : "";
+function numField(k, label, o = {}) {
+  return `<label class="field"><span class="lab">${label}${o.badge || ""}</span>
+  <div class="inp"><input data-f="${k}" id="f-${k}" type="number" inputmode="numeric" min="0" value="${F[k] ?? ""}" placeholder="${o.ph || "0"}" ${o.live ? 'data-live="1"' : ""}><em>${o.unit || "만 원"}</em></div>
+  ${o.help ? `<details class="help"><summary>${o.helpT || "예시·설명 보기"}</summary><p>${o.help}</p></details>` : ""}${errHtml(k)}</label>`;
+}
+function textField(k, label, o = {}) {
+  return `<label class="field"><span class="lab">${label}</span><div class="inp text"><input data-f="${k}" id="f-${k}" type="${o.type || "text"}" value="${esc(F[k] ?? "")}" placeholder="${o.ph || ""}" autocomplete="${o.ac || "off"}"></div>${errHtml(k)}</label>`;
+}
+function requirePos(keys, allowZero = true) {
+  let ok = true;
+  for (const k of keys) {
+    const v = F[k];
+    if (v === "" || v == null || isNaN(v)) { ui.err[k] = "값을 입력해 주세요. 모르면 대략적인 값도 괜찮아요."; ok = false; }
+    else if (v < 0 || (!allowZero && v === 0)) { ui.err[k] = v < 0 ? "0 이상으로 입력해 주세요." : "0보다 큰 값을 입력해 주세요."; ok = false; }
+    else if (v > 1000000) { ui.err[k] = "만 원 단위로 입력해 주세요. (예: 280만 원 → 280)"; ok = false; }
+  }
+  return ok;
+}
+
+// ===== 화면 이동 =====
+const APP_SCREENS = ["home", "blueprint", "card", "future", "ai", "settings", "checkin", "checkinResult", "versions", "pointsLog", "eventsLog"];
+const TAB_OF = { home: "home", checkin: "home", checkinResult: "home", blueprint: "blueprint", card: "blueprint", ai: "ai", future: "future", settings: "settings", versions: "settings", pointsLog: "settings", eventsLog: "settings" };
+const TITLES = { home: "홈", blueprint: "설계도", card: "공부 카드", future: "미래 자산", ai: "AI 질문", settings: "설정", checkin: "월간 체크인", checkinResult: "체크인 결과", versions: "설계도 버전 기록", pointsLog: "포인트 내역", eventsLog: "사용 기록 (테스트용)" };
+function go(screen, opts = {}) {
+  ui.err = {}; ui.confirm = {};
+  if (opts.keepForm !== true && screen !== ui.screen) for (const k in F) delete F[k];
+  Object.assign(ui, opts.ui || {});
+  ui.screen = screen;
+  render();
+  window.scrollTo(0, 0);
+}
+let toastT;
+function toast(msg) { clearTimeout(toastT); let el = document.getElementById("toast"); if (!el) { el = document.createElement("div"); el.id = "toast"; document.body.appendChild(el); } el.className = "toast"; el.textContent = msg; toastT = setTimeout(() => el.remove(), 2600); }
+function modal(html) { ui.modal = html; renderModal(); }
+function closeModal() { ui.modal = null; renderModal(); }
+function renderModal() {
+  let el = document.getElementById("modal-root");
+  if (!ui.modal) { if (el) el.innerHTML = ""; return; }
+  el.innerHTML = `<div class="modal-bg" data-act="modalBg"><div class="modal">${ui.modal}</div></div>`;
+}
+
+// ===== 레이아웃 =====
+function logoHtml() { return `<div class="logo"><span class="mark"><i></i></span>모아플랜<small>MOA PLAN</small></div>`; }
+function feedbackBtn() { return `<button class="pill" data-act="feedback">${I.msg} 의견 보내기</button>`; }
+function shellEntry(body, wide) {
+  return `<div class="shell entry"><header class="topbar"><button data-act="goLanding">${logoHtml().replace('class="logo"', 'class="logo" style="padding:0"')}</button><span class="sp"></span>${me() ? `<span class="pill blue">${esc(nick())}님</span>` : ""}${feedbackBtn()}</header><div class="entry-body ${wide ? "wide" : ""}">${body}</div></div>`;
+}
+function shellApp(body) {
+  const tab = TAB_OF[ui.screen];
+  const navs = [["home", "홈", I.home], ["blueprint", "설계도", I.plan], ["ai", "AI 질문", I.chat], ["future", "미래 자산", I.chart], ["settings", "설정", I.set]];
+  const u = me();
+  return `<div class="shell app">
+  <aside class="side">${logoHtml()}<div class="cap">MY FINANCIAL PLAN</div>
+    ${navs.map(([k, l, ic]) => `<button class="nav ${tab === k ? "on" : ""}" data-act="tab" data-v="${k}">${ic}${l}</button>`).join("")}
+    <div class="grow"></div>
+    <div class="tipbox"><b>✨ 모아의 작은 팁</b>월급날 자동이체로 비상금 → 목표 → 투자 순서로 나눠 두면 고민할 일이 줄어요.</div>
+    <div class="userbox"><div class="avatar">${esc(nick().slice(0, 1))}</div><div style="min-width:0"><div class="n">${esc(nick())}님의 공간</div><div class="e">${esc(u.email)}</div></div><button class="link sub" style="margin-left:auto" data-act="logout" title="로그아웃">↪</button></div>
+  </aside>
+  <div class="main">
+    <header class="topbar"><span class="mlogo"><span class="mark"><i></i></span>모아플랜</span><span class="crumb">모아플랜 / <b>${TITLES[ui.screen]}</b></span><span class="sp"></span>
+      <span class="pill mobile-hide">${I.cal.replace("<svg", '<svg width="14" height="14"')} ${monthLabel(monthKey())}</span>
+      ${activeBp() ? `<button class="pill blue" data-act="tab" data-v="ai">${points()}P</button>` : ""}${feedbackBtn()}</header>
+    <div class="content">${body}</div>
+    <div class="foot">© 2026 모아플랜 · 이거진짜중요한데 팀 · 프로토타입(고객 테스트용). 투자 권유가 아닌 정보 제공입니다. 투자 결과의 책임은 본인에게 있습니다. 모든 계산은 세금·수수료를 반영하지 않은 추정치예요.</div>
+  </div>
+  <nav class="tabbar">${navs.map(([k, l, ic]) => `<button class="${tab === k ? "on" : ""}" data-act="tab" data-v="${k}">${ic}${l}</button>`).join("")}</nav>
+  ${ui.screen !== "ai" && activeBp() ? `<button class="fab" data-act="tab" data-v="ai" title="AI에게 물어보기">${I.chat}</button>` : ""}
+  </div>`;
+}
+
+// ===== 2-1 랜딩 · 무료 진단 (RQ-1) =====
+function scrLanding() {
+  const d = ui.diag;
+  let result = "";
+  if (d) {
+    if (d.spendFirst) {
+      result = `<div class="warnbox"><b>지출부터 줄이기가 먼저예요.</b><br>${d.S <= 0 ? "지금은 매달 남는 돈이 없어요." : `지출이 소득의 ${pct(F.spend, F.income)}%예요. 생활비 합계가 소득의 80%를 넘으면 모으기가 어려워요.`} 50/30/20 규칙(필요 50 · 원하는 것 30 · 저축 20)으로 지출을 먼저 점검해 보세요.</div>`;
+    } else {
+      result = `<div class="mt20" style="border-top:1px solid var(--line);padding-top:20px">
+      <div class="small muted">매달 여유자금</div><div class="result-num num">${won(d.S)}</div>
+      <div class="small muted mt12">예금에만 넣으면 10년 뒤</div><div class="result-num num" style="color:var(--navy)">약 ${floorWon(d.tenYear)}</div>
+      <div class="chart-wrap mt12">${miniGrowth(d)}</div>
+      <div class="xs mute">예금 가정 금리 연 3%, 월 복리 · 세금 미반영</div>
+      <div class="infobox"><b style="color:var(--navy)">비상금·목표·투자로 나누면 어떻게 달라질까요?</b><br>내 성향과 목표에 맞춘 월급 배분과 자산 비중을 설계도 한 장으로 받아 보세요.</div>
+      <button class="btn primary full mt16" data-act="startSignup">내 자산 설계도 만들기 ${I.arrow}</button></div>`;
+    }
+  }
+  return shellEntry(`<div class="landing">
+    <div class="landhero"><div class="eyebrow" style="color:var(--sky)">AI ASSET BLUEPRINT</div>
+      <h1>내 돈을 어떻게 나눌지,<br>설계도 한 장으로.</h1>
+      <p>소득·지출·자산·투자 성향을 넣으면 월급 배분과 자산 비중을 담은 설계도를 만들어 드려요. 설계도는 1,000원(테스트 기간 무료), 관리는 무료예요.</p>
+      <div class="feat"><div><b>AI 자산 설계도</b>월급 배분 · 비중 · 실행 순서</div><div><b>자산 설계 공부</b>돈을 나누는 원리와 자산 종류</div><div><b>관리와 미래 자산</b>체크인 · 10년 그래프</div><div><b>AI 질문·조정</b>물어보며 비중을 내게 맞게</div></div>
+      <div class="row mt24" style="position:relative;z-index:1;gap:14px;flex-wrap:wrap"><button class="btn white sm" data-act="go" data-v="login">이미 회원이에요</button><button class="link" style="color:var(--sky)" data-act="demo">데모: 지민의 설계도 바로 보기 ${I.arrow}</button></div>
+    </div>
+    <div class="card" style="border-radius:28px;padding:32px">
+      <div class="eyebrow">FREE CHECK · 가입 없이 30초</div>
+      <h2>내 돈, <em>10년 뒤</em>엔 얼마가 될까?</h2>
+      ${numField("income", "세후 월 소득", { ph: "280" })}
+      ${numField("spend", "한 달 지출", { ph: "165", help: "월세·관리비·통신비·보험 같은 고정 지출과 식비·교통·여가 같은 생활비를 모두 더해요." })}
+      ${numField("saved", "모아 둔 돈", { ph: "800", help: "예적금·통장 잔고·투자금을 대략 합친 금액이면 충분해요." })}
+      <div class="row mt20"><button class="btn primary" style="flex:1" data-act="diagnose">계산하기</button><button class="btn ghost" data-act="fillDiag">예시 값</button></div>
+      ${result}
+    </div></div>`, true);
+}
+function miniGrowth(d) {
+  const w = 440, h = 110, pts = [];
+  for (let m = 0; m <= 120; m += 6) pts.push(fvMonthly(F.saved || 0, d.S, 3, m));
+  const max = pts[pts.length - 1] || 1;
+  const xy = pts.map((v, i) => [i / (pts.length - 1) * w, h - 8 - v / max * (h - 20)]);
+  const line = xy.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  return `<svg viewBox="0 0 ${w} ${h}" aria-label="10년 동안 쌓이는 금액 그래프"><defs><linearGradient id="gg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1F5FCC" stop-opacity=".18"/><stop offset="1" stop-color="#1F5FCC" stop-opacity="0"/></linearGradient></defs><path d="${line} L${w} ${h} L0 ${h}Z" fill="url(#gg)"/><path d="${line}" fill="none" stroke="#1F5FCC" stroke-width="2.5"/><circle cx="${xy[xy.length - 1][0] - 4}" cy="${xy[xy.length - 1][1]}" r="5" fill="#1F5FCC"/></svg>`;
+}
+
+// ===== 2-2 로그인 · 회원가입 (RQ-2) =====
+function scrLogin() {
+  const lockMsg = ui.lockUntil && ui.lockUntil > Date.now() ? `<div class="warnbox">로그인을 5회 실패해서 ${Math.ceil((ui.lockUntil - Date.now()) / 60000)}분 동안 제한돼요.</div>` : "";
+  return shellEntry(`<div class="card" style="padding:32px"><div class="eyebrow">WELCOME BACK</div><h2>로그인</h2>
+    ${textField("email", "이메일", { type: "email", ph: "name@example.com", ac: "username" })}
+    ${textField("pw", "비밀번호", { type: "password", ph: "8자 이상", ac: "current-password" })}
+    ${ui.err.login ? `<div class="err">${I.alert}${esc(ui.err.login)} <button class="link" data-act="resetPw" style="margin-left:6px">비밀번호 재설정</button></div>` : ""}${lockMsg}
+    <button class="btn primary full mt20" data-act="login">로그인</button>
+    <div class="row mt16" style="gap:10px"><span style="flex:1;height:1px;background:var(--line)"></span><span class="xs mute">간편 로그인</span><span style="flex:1;height:1px;background:var(--line)"></span></div>
+    <button class="btn full mt12" style="background:#FEE500;color:#191600" data-act="kakao">카카오로 시작하기</button>
+    <div class="row mt20" style="justify-content:center"><span class="small muted">처음이에요 ·</span><button class="link" data-act="go" data-v="signup">회원가입</button></div></div>`);
+}
+const TERMS = [["t1", "이용약관", true], ["t2", "개인·재무정보 수집·이용", true], ["t3", "투자 권유가 아닌 정보 제공 안내", true], ["t4", "사용 기록 수집 (서비스 개선·고객 검증)", false], ["t5", "체크인 알림 받기", false]];
+function scrSignup() {
+  const k = ui.kakao;
+  return shellEntry(`<div class="card" style="padding:32px"><div class="eyebrow">GET STARTED</div><h2>${k ? "카카오로 시작하기" : "시작하기"}</h2>
+    ${k ? `<div class="infobox">약관에 동의하면 카카오 로그인 화면으로 이동해요.</div>` : ""}
+    ${textField("nick", "닉네임", { ph: "지민" })}
+    ${k ? "" : textField("email", "이메일", { type: "email", ph: "name@example.com", ac: "username" }) + textField("pw", "비밀번호 (8자 이상)", { type: "password", ac: "new-password" })}
+    <div class="mt20"><label class="check all"><input type="checkbox" data-act="allTerms" ${TERMS.every(t => F[t[0]]) ? "checked" : ""}>전체 동의</label>
+    ${TERMS.map(([id, l, req]) => `<label class="check"><input type="checkbox" data-f="${id}" ${F[id] ? "checked" : ""}>${l} <span class="opt">(${req ? "필수" : "선택"})</span></label>`).join("")}
+    ${errHtml("terms")}
+    <details class="help"><summary>정보 제공 안내 읽기</summary><p>모아플랜은 자산 종류와 비중까지만 안내하고 특정 금융상품·종목을 추천하지 않아요. 설계도와 AI 답변은 투자 권유가 아닌 정보 제공이며, 투자 결과의 책임은 본인에게 있어요. 주민번호·계좌번호·보유 종목명은 받지 않아요.</p></details></div>
+    <button class="btn primary full mt20" data-act="signup">가입하기</button>
+    <div class="xs mute mt12">가입 정보는 암호화된 연결로 Supabase에 저장돼요. ${DB.lastDiag ? "무료 진단에서 넣은 값은 다음 화면에 미리 채워져요." : ""}</div>
+    <div class="row mt16" style="justify-content:center"><span class="small muted">이미 회원이에요 ·</span><button class="link" data-act="go" data-v="login">로그인</button></div></div>`);
+}
+
+// ===== 온보딩 진행 표시 =====
+function stepsBar(i) {
+  const s = ["재무 정보", "투자 성향", "목표", "설계도"], dest = ["finance1", "riskResult", "goal", "preview"];
+  const u = me(), reach = [true, !!(u && u.assets), !!(u && u.risk), !!(u && u.goal && draftBp(u))];
+  return `<div class="steps">${s.map((t, k) => k !== i && reach[k] ? `<button class="${k < i ? "done" : ""}" data-act="nav" data-v="${dest[k]}" title="${t}(으)로 이동">${k + 1}. ${t}</button>` : `<span class="${k < i ? "done" : k === i ? "on" : ""}">${k + 1}. ${t}</span>`).join("")}</div>`;
+}
+function backBtn(act, v) { return `<button class="link sub" data-act="${act}" ${v ? `data-v="${v}"` : ""} style="margin-bottom:14px">${I.back} 이전</button>`; }
+
+// ===== 3-1 재무 정보 입력 (RQ-3) =====
+function scrFinance1() {
+  const edit = ui.edit;
+  return shellEntry(`${edit ? backBtn("tab", "settings") : stepsBar(0)}<div class="card" style="padding:30px">
+    <div class="between"><div class="eyebrow">STEP 1 / 2</div><span class="xs mute">약 3분</span></div>
+    <h2>내 재무 상황 <em>1/2</em></h2><div class="progress mt12"><i style="width:50%"></i></div>
+    ${numField("income", "세후 월 소득", { ph: "280", help: "세금·4대보험을 뗀 뒤 통장에 들어오는 금액이에요. 매달 다르면 최근 3개월 평균으로 넣어요." })}
+    <div class="field"><span class="lab">소득 형태</span><div class="seg">${[["employee", "직장인"], ["freelancer", "프리랜서·자영업"]].map(([v, l]) => `<button class="${(F.incomeType || "employee") === v ? "on" : ""}" data-act="setF" data-k="incomeType" data-v="${v}">${l}</button>`).join("")}</div>
+      <div class="help">소득 형태에 따라 비상금 기준이 정해져요: 직장인 3개월, 프리랜서·자영업 6개월 생활비.</div></div>
+    ${numField("fixed", "고정 지출", { ph: "95", help: "매달 같은 돈: 월세·관리비, 통신비, 보험료, 구독료 등" })}
+    ${numField("living", "변동 생활비", { ph: "70", help: "달마다 다른 돈: 식비, 교통비, 여가, 쇼핑 등" })}
+    ${numField("debt", "월 대출 상환액", { ph: "0", help: "학자금·신용대출 등 매달 갚는 금액. 없으면 0" })}
+    <div class="row mt12 wrap"><button class="chip sm" data-act="guessSpend">모르면: 고정 = 소득의 35%, 생활비 = 25%</button><button class="chip sm" data-act="fillFin1">예시 값 (지민)</button></div>
+    ${ui.confirm.fin1 ? `<div class="warnbox">${esc(ui.confirm.fin1)} 맞으면 다음을 한 번 더 눌러 주세요.</div>` : ""}
+    <button class="btn primary full mt24" data-act="fin1Next">다음</button></div>`);
+}
+const ASSET_KINDS = [["savings", "예적금"], ["bondA", "채권"], ["etf", "펀드·ETF"], ["pension", "연금·청약"], ["domStock", "국내 주식"], ["ovsStock", "해외 주식"], ["coin", "코인"], ["etc", "기타"]];
+function scrFinance2() {
+  const sel = F.sel || [];
+  return shellEntry(`${ui.edit ? "" : stepsBar(0)}${backBtn("go", "finance1")}<div class="card" style="padding:30px">
+    <div class="eyebrow">STEP 2 / 2</div><h2>지금 가진 자산은?</h2><div class="progress mt12"><i style="width:100%"></i></div>
+    <div class="field"><span class="lab">가진 것만 골라요</span><div class="chips">${ASSET_KINDS.map(([k, l]) => `<button class="chip ${sel.includes(k) ? "on" : ""}" data-act="toggleAsset" data-v="${k}">${l}</button>`).join("")}</div>
+    <div class="help">종류별 합계 금액만 받아요. 종목명·계좌번호는 받지 않아요.</div></div>
+    ${sel.map(k => numField("a_" + k, ASSET_KINDS.find(a => a[0] === k)[1], { live: 1, ph: k === "savings" ? "800" : "0" })).join("")}
+    ${errHtml("assets")}
+    <div class="card tight mt24" style="background:#F8FAFE;box-shadow:none" id="asset-sum">${assetSumHtml()}</div>
+    <button class="btn primary full mt24" data-act="fin2Next">${ui.edit ? "저장하기" : "완료"}</button></div>`);
+}
+function assetsFromForm() { const a = {}; for (const [k] of ASSET_KINDS) a[k] = (F.sel || []).includes(k) ? (Number(F["a_" + k]) || 0) : 0; return a; }
+function assetSumHtml() {
+  const a = assetsFromForm(); const tot = Object.values(a).reduce((s, v) => s + v, 0);
+  const colors = { savings: "#8FB4F0", bondA: "#BFD3F6", etf: "#4C7BF0", pension: "#6FA3A0", domStock: "#15233B", ovsStock: "#1F5FCC", coin: "#C9A13B", etc: "#B8C2D3" };
+  let acc = 0; const C = 2 * Math.PI * 42;
+  const segs = tot ? ASSET_KINDS.filter(([k]) => a[k] > 0).map(([k]) => { const len = a[k] / tot * C; const s = `<circle r="42" cx="56" cy="56" fill="none" stroke="${colors[k]}" stroke-width="16" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-acc}" transform="rotate(-90 56 56)"/>`; acc += len; return s; }).join("") : `<circle r="42" cx="56" cy="56" fill="none" stroke="#E6ECF6" stroke-width="16"/>`;
+  return `<div class="row" style="gap:20px"><svg width="112" height="112" viewBox="0 0 112 112">${segs}</svg><div><div class="small muted">전재산</div><div style="font-size:26px;font-weight:800" class="num">${won(tot)}</div>
+  <div class="xs muted mt8">${tot ? ASSET_KINDS.filter(([k]) => a[k] > 0).map(([k, l]) => `<span style="display:inline-flex;align-items:center;gap:4px;margin-right:8px"><i style="width:8px;height:8px;border-radius:2px;background:${colors[k]};display:inline-block"></i>${l} ${pct(a[k], tot)}%</span>`).join("") : "자산을 고르고 금액을 넣어 주세요"}</div></div></div>`;
+}
+
+// ===== 3-2 투자 성향 진단 (RQ-4 · SSRD A.5) =====
+const QUIZ = [
+  ["이 돈을 얼마나 안 쓰고 둘 수 있나요?", ["1년 미만", "1~3년", "3~5년", "5년 이상"]],
+  ["투자해 본 적이 있나요?", ["예적금만", "펀드·ETF 조금", "주식 직접 1년 이상", "주식·코인 3년 이상"]],
+  ["100만 원이 1년 뒤 80만 원이 되면?", ["바로 팔아요", "조금 더 지켜봐요", "기다리면 회복된다고 봐요", "더 사요"]],
+  ["월 소득이 얼마나 꼬박꼬박 들어오나요?", ["불규칙해요", "조금 변동이 있어요", "대체로 일정해요", "매우 안정적이에요"]],
+  ["투자에서 바라는 것은?", ["원금 지키기", "예금보다 조금 더", "시장 평균 수익", "시장보다 큰 수익"]]
+];
+function scrRisk() {
+  const i = ui.quizIdx, q = QUIZ[i];
+  return shellEntry(`${ui.edit ? backBtn("tab", "settings") : stepsBar(1)}<div class="card" style="padding:30px">
+    <div class="between"><div class="eyebrow">투자 성향 ${i + 1}/5</div><span class="xs mute">약 1분</span></div>
+    <div class="progress"><i style="width:${(i + 1) * 20}%"></i></div>
+    <h2 class="mt20">${q[0]}</h2>
+    <div class="opts">${q[1].map((o, k) => `<button class="opt-btn ${ui.quiz[i] === (k + 1) * 5 ? "on" : ""}" data-act="quizAns" data-v="${(k + 1) * 5}">${o}<span class="mute">›</span></button>`).join("")}</div>
+    ${i > 0 ? `<button class="link sub mt20" data-act="quizBack">${I.back} 이전 문항</button>` : ui.edit ? "" : `<button class="link sub mt20" data-act="nav" data-v="finance2">${I.back} 이전: 자산 구성</button>`}</div>`);
+}
+function scrRiskResult() {
+  const r = classifyRisk(ui.quiz), t = r.type, inter = F.interests || [];
+  return shellEntry(`${ui.edit ? "" : stepsBar(1)}<button class="link sub" data-act="quizEdit" style="margin-bottom:14px">${I.back} 답 고치기</button><div class="herocard"><div class="tag">투자 성향 결과</div>
+    <div class="lbl mt16">당신은</div><div class="big">${t.name}</div><div class="lbl mt8">${r.score}점 / 100점</div>
+    <div class="mt12" style="font-size:15px">${t.desc}</div></div>
+    <div class="card mt16"><div class="row"><div class="iconbox">${I.shield}</div><div><b>장기 투자금 중 위험자산 최대 ${t.risk}%</b><div class="small muted">나머지는 예적금·채권형 같은 안전자산에 둬요. 급한 돈(비상금·3년 안 목표)은 성향과 상관없이 원금을 지켜요.</div></div></div>
+    <details class="help mt12"><summary>점수 구간 보기</summary><p>20점 이하 안정형 · 21~40 안정추구형 · 41~60 위험중립형 · 61~80 적극투자형 · 81 이상 공격투자형 (금융사 투자성향 진단 구간). 손실 문항에서 '바로 판다'를 고르고 40점 이하이면 안정형이에요.</p></details></div>
+    <div class="card mt16"><h3>관심 있는 투자는?</h3><div class="small muted">공부 카드와 AI 설명에 쓰여요 (여러 개 선택, 안 골라도 돼요)</div>
+    <div class="chips mt12">${["예적금", "채권", "펀드·ETF", "연금", "해외 주식", "국내 주식", "부동산·리츠", "코인"].map(x => `<button class="chip ${inter.includes(x) ? "on" : ""}" data-act="toggleInterest" data-v="${x}">${x}</button>`).join("")}</div></div>
+    <button class="btn primary full mt20" data-act="riskDone">${ui.edit ? "저장하기" : "다음"}</button>`);
+}
+
+// ===== 3-3 목표 설정 (RQ-5) =====
+function deadlinePicker() {
+  const cur = monthKey(), cy = Number(cur.slice(0, 4));
+  const [y, m] = (F.deadline || addMonths(cur, 36)).split("-").map(Number);
+  const years = []; for (let i = cy; i <= Math.max(cy + 40, y); i++) years.push(i);
+  return `<div class="row" style="gap:8px">
+    <div class="inp text" style="flex:1.3"><select data-f="dlYear" data-dl="1" aria-label="목표 연도">${years.map(v => `<option value="${v}" ${v === y ? "selected" : ""}>${v}</option>`).join("")}</select><em>년</em></div>
+    <div class="inp text" style="flex:1"><select data-f="dlMonth" data-dl="1" aria-label="목표 월">${Array.from({ length: 12 }, (_, i) => i + 1).map(v => `<option value="${v}" ${v === m ? "selected" : ""}>${v}</option>`).join("")}</select><em>월</em></div></div>
+  <div class="row wrap mt8" style="gap:6px">${[1, 2, 3, 5, 7, 10].map(n => `<button class="chip sm" data-act="dlQuick" data-v="${n}">${n}년 뒤</button>`).join("")}</div>`;
+}
+function scrGoal() {
+  const gt = F.goalType || "wedding";
+  const months = F.deadline ? monthsBetween(monthKey(), F.deadline) : 36;
+  let hint = "";
+  if (gt !== "none" && F.deadline) {
+    if (months <= 0) hint = `<div class="err">${I.alert}기한은 다음 달 이후로 정해 주세요.</div>`;
+    else hint = `<div class="infobox row" style="align-items:flex-start">${I.bulb.replace("<svg", '<svg width="18" height="18" style="flex:none;color:var(--blue)"')}<span>${months <= 36 ? `${months}개월 뒤 목표라 이 돈은 원금을 지키는 곳에 둬요.` : months <= 84 ? `${months}개월 뒤 목표라 성향 비중의 절반만 위험자산에 둬요.` : `${months}개월 뒤 목표라 성향 비중대로 나눠요.`}</span></div>`;
+  }
+  const alt = ui.goalAlt;
+  return shellEntry(`${ui.edit ? backBtn("tab", "settings") : stepsBar(2) + backBtn("nav", "riskResult")}<div class="card" style="padding:30px"><div class="eyebrow">선택 사항</div><h2>기한이 정해진 목표가 있나요?</h2>
+    <div class="small muted mt8">목표는 1개까지 정할 수 있어요.</div>
+    <div class="goalcards mt20">${[["wedding", "결혼 자금", I.ring], ["house", "전세·내 집", I.house], ["custom", "직접 입력", I.bulb]].map(([v, l, ic]) => `<button class="goalcard ${gt === v ? "on" : ""}" data-act="setF" data-k="goalType" data-v="${v}"><span class="iconbox">${ic}</span>${l}</button>`).join("")}</div>
+    ${gt === "custom" ? textField("goalName", "목표 이름", { ph: "예: 자동차, 유학" }) : ""}
+    ${numField("goalAmount", "목표 금액", { ph: "금액 입력" })}
+    <div class="field"><span class="lab">언제까지</span>${deadlinePicker()}${errHtml("deadline")}</div>
+    <div id="goal-hint">${hint}</div>
+    ${alt ? `<div class="warnbox"><b>이 기한에는 어려워요.</b> 목표를 맞추려면 매달 ${alt.need}만 원이 필요한데, 여유자금은 ${ui.goalS}만 원이에요. 둘 중 하나를 골라 주세요.
+      <div class="grid g2 mt12"><button class="btn white sm" style="height:auto;padding:12px" data-act="goalAlt" data-v="extend">기한 늘리기<br><span class="xs muted">${monthLabel(addMonths(monthKey(), alt.extendMonths))} (${alt.extendMonths}개월)</span></button>
+      <button class="btn white sm" style="height:auto;padding:12px" data-act="goalAlt" data-v="reduce">금액 줄이기<br><span class="xs muted">${won(alt.reduceAmount)}</span></button></div></div>` : ""}
+    <button class="btn primary full mt24" data-act="goalNext">설계도 보기</button>
+    <button class="btn ghost full mt12" data-act="goalNone">목표 없이 장기 자산만</button>
+    <div class="xs mute mt12">목표가 없으면 여유자금을 모두 장기 투자로 설계해요.</div></div>`);
+}
+
+// ===== 설계도 저장·계산 (DCOM-3 → DCOM-4) =====
+function checkinThisMonth(u) { return u.checkins.find(c => c.month === monthKey()); }
+function goalDeposited(u) { return u.checkins.reduce((s, c) => s + (c.values.goal || 0), 0); }
+function inputFor(u, opts) {
+  let g = null;
+  if (u.goal && !u.goal.none) {
+    const m = monthsBetween(monthKey(), u.goal.deadline) - (checkinThisMonth(u) ? 1 : 0);
+    g = { name: u.goal.name, amount: u.goal.amount, months: Math.max(1, m), deposited: goalDeposited(u) };
+  }
+  return { profile: u.profile, assets: u.assets, risk: { typeIndex: u.risk.typeIndex }, goal: g, opts: opts || {} };
+}
+function makeBp(u, opts, source, status) {
+  const input = inputFor(u, opts);
+  const result = computeBlueprint(input);
+  const bp = { id: "bp" + Date.now() + Math.random().toString(36).slice(2, 5), status, source, createdAt: now().getTime(), month: monthKey(), inputs: JSON.parse(JSON.stringify(input)), rulesVersion: RULES.version, result, checks: {}, ai: null, version: null };
+  return bp;
+}
+function activate(u, bp) {
+  u.blueprints.forEach(b => { if (b.status === "active") b.status = "archived"; });
+  u.blueprints = u.blueprints.filter(b => b.status !== "draft" || b === bp);
+  bp.status = "active";
+  bp.version = Math.max(0, ...u.blueprints.map(b => b.version || 0)) + 1;
+  if (!u.blueprints.includes(bp)) u.blueprints.push(bp);
+}
+function recompute(u, source, opts) {
+  const cur = activeBp(u);
+  const bp = makeBp(u, opts !== undefined ? opts : (cur ? cur.result.opts : {}), source, "draft");
+  if (bp.result.status !== "ok") return bp;
+  activate(u, bp); save(); return bp;
+}
+
+// ===== 3-4 설계도 미리보기 · 결제 (RQ-6) =====
+function scrPreview() {
+  const u = me(), d = draftBp(u);
+  if (!d) return shellEntry(`<div class="card">설계도 초안이 없어요. <button class="link" data-act="go" data-v="goal">목표 설정으로</button></div>`);
+  const r = d.result;
+  if (r.status === "spend_first") {
+    return shellEntry(`${stepsBar(3)}${backBtn("nav", "goal")}<div class="card" style="padding:30px"><div class="eyebrow" style="color:var(--warn)">DIAGNOSIS</div><h2>지출부터 줄이기가 먼저예요</h2>
+      <div class="warnbox">${r.S <= 0 ? `지금은 매달 ${won(-r.S)}이 부족해요.` : `고정 지출과 생활비가 소득의 ${r.spendRatio}%예요.`} 생활비 합계가 소득의 80%를 넘으면 설계도를 나눠도 실행하기 어려워요.</div>
+      <div class="mt16"><b>이렇게 시작해 보세요</b><ul style="margin:8px 0 0 18px;font-size:14px;color:var(--sub)"><li>50/30/20 규칙: 필요한 지출 50 · 원하는 지출 30 · 저축 20</li><li>구독료·보험료처럼 매달 나가는 고정 지출부터 점검해요</li><li>지출을 줄인 뒤 재무 정보를 고치면 바로 설계도를 만들 수 있어요</li></ul></div>
+      <button class="btn primary full mt24" data-act="go" data-v="finance1">재무 정보 고치기</button></div>`);
+  }
+  const t = RULES.types[r.typeIndex];
+  return shellEntry(`${stepsBar(3)}${backBtn("nav", "goal")}<div class="eyebrow">PREVIEW</div><h1 class="hero">월 <em>${won(r.S)}</em>을<br>어떻게 나눌지 설계했어요</h1>
+    <div class="grid g3 mt20">
+      <div class="card tight"><div class="xs mute">월 여유자금</div><div style="font-size:20px;font-weight:800" class="num">${won(r.S)}</div></div>
+      <div class="card tight"><div class="xs mute">비상금 ${won(r.E)}</div><div style="font-size:16px;font-weight:800;margin-top:4px">${r.emergencyMet ? `<span class="pill ok">${I.check} 이미 충족</span>` : `<span class="pill warn">${won(r.E - r.savings)} 부족</span>`}</div></div>
+      <div class="card tight"><div class="xs mute">투자 성향</div><div style="font-size:20px;font-weight:800">${t.name}</div></div></div>
+    <div class="card mt16 lock"><div class="blur" aria-hidden="true">
+      <h3>매달 ██만 원을</h3>
+      ${r.goal ? `<div class="kv"><span>${esc(r.goal.name)}</span><b>██만 원</b></div>` : ""}<div class="kv"><span>장기 투자</span><b>██만 원</b></div>
+      <div class="stackbar mt12"><i class="c-safe" style="width:55%"></i><i class="c-ovs" style="width:27%"></i><i class="c-dom" style="width:18%"></i></div>
+      <div class="kv"><span>안전자산</span><b>██ (██%)</b></div><div class="kv"><span>해외 ██%</span><b>국내 ██%</b></div>
+      <div class="shimmer" style="width:90%"></div><div class="shimmer" style="width:70%"></div></div>
+      <div class="overlay"><span>${I.lock} 설계도를 받으면 보여요</span></div></div>
+    <div class="card mt16"><div class="small muted">설계도에 들어 있는 것</div>
+      <div class="xs" style="margin-top:6px;color:var(--sub)">월급 배분표 · 자산 비중 · 실행 순서 · AI 설명 · 계산 근거 · 자산 설계 공부 카드 · AI 질문 ${RULES.points.purchase}포인트</div>
+      <div class="between mt12"><span class="small muted">가격</span><span><s class="mute small">1,000원</s> <b style="color:var(--blue);font-size:18px">0원</b> <span class="pill blue" style="padding:3px 9px">테스트 무료</span></span></div>
+      <button class="btn primary full mt16" data-act="buy">1,000원 (테스트 무료) 설계도 받기</button>
+      <button class="btn ghost full mt8" data-act="buyLater">다음에 할게요</button>
+      <div class="xs mute mt12" style="text-align:center">테스트 기간에는 무료예요. 결제 정보는 받지 않아요.</div></div>`);
+}
+function payModal() {
+  return `<div class="eyebrow">테스트 기간 무료</div><h3>AI 자산 설계도</h3>
+    <div class="paybox"><div class="between"><span class="muted small">설계도 1회</span><span><s class="mute small">1,000원</s> <span class="price num" style="color:var(--blue)">0원</span></span></div><div class="small muted mt8">+ AI 질문 ${RULES.points.purchase}포인트</div></div>
+    <div class="infobox">${I.shield} 테스트 기간에는 무료예요. 카드·계좌 정보는 받지 않고, 받기 버튼을 누른 기록만 남겨요.</div>
+    <button class="btn primary full mt16" data-act="payConfirm">무료로 받기</button><button class="btn ghost full mt8" data-act="payCancel">취소</button>`;
+}
+function cancelModal(next) {
+  return `<h3>어떤 점이 망설여지셨나요?</h3><div class="small muted mt8">한 가지만 골라 주세요. 서비스를 고치는 데 써요.</div>
+    <div class="opts">${["가격", "필요 없음", "믿기 어려움", "기타"].map(r => `<button class="opt-btn" data-act="cancelReason" data-v="${r}" data-next="${next}">${r}</button>`).join("")}</div>
+    <button class="link sub mt16" data-act="cancelReason" data-v="응답 안 함" data-next="${next}">건너뛰기</button>`;
+}
+
+// ===== 3-5 AI 자산 설계도 (RQ-7) =====
+function noBp() {
+  const u = me(), d = draftBp(u);
+  return `<div class="card" style="padding:32px;text-align:center"><div class="iconbox" style="margin:0 auto">${I.plan}</div><h2 class="mt16">아직 설계도가 없어요</h2><div class="muted mt8">${d ? "미리보기까지 왔어요. 테스트 기간에는 설계도를 무료로 받을 수 있어요." : "재무 정보와 성향을 넣으면 설계도를 만들 수 있어요."}</div>
+  <button class="btn primary mt20" data-act="resume">${d ? "설계도 미리보기" : "설계도 만들기"}</button></div>`;
+}
+function allocLegend(r) {
+  const L = r.L || 1;
+  const rows = [["c-safe", "예적금 · 안전", r.safeDeposit != null ? r.safeDeposit : r.safe, "savings"], ["c-bond", "채권형 · 안전", r.bond || 0, "bond"], ["c-ovs", "해외 지수형 · 위험", r.overseas, "overseas"], ["c-dom", "국내 지수형 · 위험", r.domestic, "domestic"], ["c-stock", "개별 주식", r.stock, "stock"], ["c-coin", "코인", r.coin, "coin"]].filter(x => x[2] > 0);
+  return `<div class="stackbar mt12">${rows.map(x => `<i class="${x[0]}" style="width:${x[2] / L * 100}%"></i>`).join("")}</div>
+  <div class="legend">${rows.map(x => `<div class="li"><span class="sw ${x[0]}"></span>${x[1]}<button class="info-ic" data-act="openCard" data-v="${x[3]}" title="공부 카드">i</button><span class="v num">${x[2]}만 원</span><span class="pct num">${pct(x[2], L)}%</span></div>`).join("")}</div>`;
+}
+function scrBlueprint() {
+  const u = me(), bp = activeBp(u);
+  if (!bp) return noBp();
+  const r = bp.result;
+  if (!u.seen) u.seen = {};
+  if (!u.seen["bp" + bp.version]) { u.seen["bp" + bp.version] = 1; log("blueprint_viewed", { version: bp.version }); save(); }
+  const tabs = `<div class="tabs"><button class="${ui.tab === "plan" ? "on" : ""}" data-act="bpTab" data-v="plan">설계도</button><button class="${ui.tab === "study" ? "on" : ""}" data-act="bpTab" data-v="study">공부 카드</button></div>`;
+  const head = `<div class="head-row"><div><div class="eyebrow">MY ASSET BLUEPRINT · v${bp.version}</div><h1 class="hero">내 자산 설계도 <em>v${bp.version}</em></h1><div class="lead">${dateStr(bp.createdAt)} · ${r.typeName} · 기준값 ${bp.rulesVersion}${bp.source !== "engine" ? " · " + ({ adjust: "AI 질문으로 조정", recompute: "정보 수정 후 재계산", checkin: "체크인 조정안 반영", risk: "투자 성향 변경" }[bp.source] || "") : ""}</div></div>
+    <button class="btn soft sm" data-act="tab" data-v="ai">${I.chat.replace("<svg", '<svg width="16" height="16"')} AI에게 물어보기</button></div>`;
+  if (ui.tab === "study") return head + tabs + studyList(bp);
+  ensureExplain(bp);
+  return head + tabs + `<div class="grid g-main">
+   <div class="stack">
+    <div class="herocard"><div class="tag">${I.wallet.replace("<svg", '<svg width="14" height="14"')} 월급 배분</div>
+      <div class="lbl mt16">매달 여유자금</div><div class="big num">${r.S}<small>만 원을</small></div>
+      <div class="mt16" style="display:grid;gap:8px;font-size:15px">
+        ${r.emergMonthly ? `<div class="between"><span>비상금 · 예적금</span><b class="num">${r.emergMonthly}만 원</b></div>` : ""}
+        ${r.goal ? `<div class="between"><span>${esc(r.goal.name)} · ${r.goal.riskPct ? `안전 ${r.goal.safe} + 위험 ${r.goal.risky}` : "예적금"}</span><b class="num">${r.goal.monthly}만 원</b></div>` : ""}
+        <div class="between"><span>장기 투자</span><b class="num">${r.L}만 원</b></div>
+        ${r.free ? `<div class="between"><span>자유롭게 쓸 돈</span><b class="num">${r.free}만 원</b></div>` : ""}</div></div>
+    ${salaryCard(bp, false)}
+    <div class="card"><div class="between"><h3>장기 투자 ${r.L}만 원</h3><span class="pill">위험자산 ${r.riskPct}% · 상한 ${r.capRisk}%</span></div>
+      ${r.L ? allocLegend(r) : `<div class="muted small mt8">이번 설계도에는 장기 투자금이 없어요.</div>`}
+      <div class="xs mute mt8">위험자산 안 해외 : 국내 = ${r.opts.overseas} : ${100 - r.opts.overseas} · 지수형 ${RULES.indexMin}% 이상</div></div>
+    <div class="card aibox" id="ai-explain">${explainHtml(bp)}</div>
+    <div class="card"><details class="basis"><summary>계산 근거 <span class="mute">▾</span></summary><ol>${r.basis.map(b => `<li>${esc(b)}</li>`).join("")}</ol>
+      <div class="xs mute mt12">기준: 비상금(토스피드), 50/30/20 규칙(Stash), 투자성향 구간(키움증권·KB Think), 목표 기한별 비중(Vanguard 글라이드패스). 기준값 ${bp.rulesVersion}로 계산했어요.</div></details>
+      <div class="disclaimer">${I.shield}<span>투자 권유가 아닌 정보 제공입니다. 투자 결과의 책임은 본인에게 있습니다. 설계도는 자산 종류까지만 안내하며 특정 상품·종목을 추천하지 않아요.</span></div></div>
+    ${surveyHtml(bp)}
+   </div>
+   <div class="stack">
+    <div class="card"><h3>이 순서로 해요</h3><div class="mt8">${r.order.map((o, i) => { const done = o.done || bp.checks[i]; return `<div class="todo ${done ? "done" : ""}"><button class="dot" data-act="checkOrder" data-v="${i}" ${o.done ? "disabled" : ""}>${done ? I.check : i + 1}</button><div><div class="t">${esc(o.text)}</div>${o.note ? `<div class="xs mute">${o.note}</div>` : ""}</div></div>`; }).join("")}</div></div>
+    <div class="navycard"><div class="iconbox w">${I.book}</div><h3 class="mt12">내 설계도 공부하기</h3><div class="small muted mt8">돈을 왜 이렇게 나누는지(비상금·목표·장기 자산)부터, 설계도에 든 자산이 어떤 건지까지 카드로 봐요.</div><button class="btn white sm mt16" data-act="bpTab" data-v="study">공부 카드 보기 ${I.arrow}</button></div>
+    <div class="card"><div class="between"><h3>10년 뒤 장기 투자</h3><button class="link" data-act="tab" data-v="future">자세히 ›</button></div>${(() => { const s = simulateFuture(r, 120); return `<div style="font-size:24px;font-weight:800" class="num mt8">${approx(s.at(120, "base"))}</div><div class="xs mute">범위 ${floorWon(Math.round(s.at(120, "bear") / 100) * 100)} ~ ${floorWon(Math.round(s.at(120, "bull") / 100) * 100)} · 넣은 돈 ${won(s.paid[120])}</div>`; })()}</div>
+   </div></div>`;
+}
+function explainHtml(bp) {
+  const a = bp.ai;
+  const head = `<div class="between"><h3>AI 설명</h3>${a ? `<span class="pill ${a.source === "claude" ? "blue" : ""} src">${a.source === "claude" ? "AI가 작성" : "규칙 기반 설명"}</span>` : `<span class="pill src">작성 중…</span>`}</div>`;
+  if (!a) return head + `<div class="shimmer" style="width:95%"></div><div class="shimmer" style="width:80%"></div><div class="shimmer" style="width:88%"></div><div class="xs mute mt12">숫자는 규칙 엔진이 이미 계산했어요. 설명을 채우는 중이에요 (최대 25초).</div>`;
+  return head + `<p class="mt12" style="font-size:15px;font-weight:500">${esc(a.summary)}</p><p class="mt8 small muted">${esc(a.diagnosis)}</p>
+  <div class="mt12">${a.tips.map((t, i) => `<div class="row small" style="align-items:flex-start;margin-top:8px"><span class="pill blue" style="padding:2px 8px">팁 ${i + 1}</span><span>${esc(t)}</span></div>`).join("")}</div>
+  ${a.note ? `<div class="xs mute mt12">${esc(a.note)}</div>` : ""}<div class="disclaimer">${I.shield}<span>정보 제공 · 투자 권유 아님</span></div>`;
+}
+function surveyHtml(bp) {
+  const u = me(); u.surveys = u.surveys || {};
+  const s = u.surveys["v" + bp.version];
+  if (s && (s.done || s.skip)) return "";
+  const a = (s && s.a) || {};
+  const qs = [["understand", "설계도를 이해하기 쉬웠나요?"], ["trust", "설계도의 숫자를 믿을 수 있나요?"], ["value", "이 설계도에 1,000원을 낼 의향이 있나요?"]];
+  return `<div class="card survey" style="border:1.5px solid var(--sky)"><div class="between"><h3>잠깐, 3가지만 알려 주세요</h3><button class="link sub" data-act="surveySkip">닫기</button></div>
+   ${qs.map(([k, q]) => `<div class="mt16 small"><b>${q}</b><div class="scale">${[1, 2, 3, 4, 5].map(n => `<button class="${a[k] === n ? "on" : ""}" data-act="surveyAns" data-k="${k}" data-v="${n}">${n}</button>`).join("")}</div><div class="between xs mute mt8"><span>전혀 아니에요</span><span>매우 그래요</span></div></div>`).join("")}
+   <button class="btn primary full mt16" data-act="surveySubmit" ${Object.keys(a).length < 3 ? "disabled" : ""}>보내기</button></div>`;
+}
+
+// ===== 규칙 기반 설명 (ONRQ-3 대체 문장) =====
+function ruleExplain(r) {
+  const summary = r.goal
+    ? `${r.goal.name}은 ${r.goal.months}개월 안에 쓸 돈이라 ${r.goal.riskPct ? `위험자산을 ${r.goal.riskPct}%만 두고` : "원금을 지키고"}, 남는 ${r.L}만 원만 성향에 맞게 나눴어요.`
+    : `기한이 정해진 목표가 없어서 여유자금 중 ${r.L}만 원을 오래 두고 불리는 장기 투자로 설계했어요.`;
+  const diagnosis = (r.emergencyMet ? `비상금 ${r.E}만 원은 지금 예적금으로 이미 채워져 있어요. ` : `비상금이 ${r.E - r.savings}만 원 부족해서 매달 ${r.emergMonthly}만 원씩 먼저 채워요. `)
+    + `${r.typeName}이라 장기 투자금의 ${r.riskPct}%만 가격이 오르내리는 지수형에 두고, 나머지는 예적금과 채권형에 나눠 둬요.`;
+  return { summary, diagnosis, tips: ["월급날 자동이체로 비상금 → 목표 → 투자 순서로 나눠 두면 고민할 일이 줄어요.", "장기 투자는 매달 같은 날 같은 금액으로 나눠 사요. 오르내림에 흔들리지 않는 게 핵심이에요.", "한 달에 한 번 체크인해서 설계와 실제가 벌어지지 않았는지 확인해요."], source: "rule" };
+}
+
+// ===== AI 연동 (DCOM-5): Claude + 답변 검사 + 실패 시 규칙 기반 =====
+let samplePromise = null;
+function getSample() {
+  if (!samplePromise) samplePromise = new Promise(res => {
+    let n = 0;
+    const t = () => {
+      if (window.claude && typeof window.claude.use === "function") Promise.resolve(window.claude.use("sample")).then(res, () => res(null));
+      else if (n++ < 20) setTimeout(t, 150); else res(null);
+    };
+    t();
+  });
+  return samplePromise;
+}
+const FORBIDDEN = [/수익을?\s*보장/, /보장된\s*수익/, /확실한\s*수익/, /확실히\s*(오|올)/, /무조건/, /지금\s*사세요/, /매수하세요/, /매도하세요/, /삼성전자|SK하이닉스|LG에너지|현대차|테슬라|애플|엔비디아|마이크로소프트|아마존|비트코인|이더리움|리플|도지|솔라나/i, /KODEX|TIGER|ARIRANG|KBSTAR|\bACE\b|\bSPY\b|\bQQQ\b|\bVOO\b|\bIVV\b|\bSCHD\b|\bVTI\b/];
+function allowedNums(r, extra) {
+  const s = new Set([0, 1, 2, 3, 5, 6, 8, 10, 20, 30, 40, 50, 60, 70, 80, 100]);
+  const add = o => { if (!o) return; for (const v of Object.values(o)) { if (typeof v === "number") s.add(Math.round(v)); else if (v && typeof v === "object") add(v); } };
+  add(r); add(extra);
+  if (r.E && r.savings) s.add(r.E - r.savings);
+  if (r.goal) { s.add(r.goal.amount - r.goal.existing); }
+  return s;
+}
+function checkAnswer(text, r, extra) {
+  if (!text || typeof text !== "string") return false;
+  if (FORBIDDEN.some(re => re.test(text))) return false;
+  const ok = allowedNums(r, extra);
+  const re = /(\d[\d,]*)\s*만\s*원/g; let m;
+  while ((m = re.exec(text))) { const n = Number(m[1].replace(/,/g, "")); if (!ok.has(n)) return false; }
+  return true;
+}
+function bpSummaryForAI(r) {
+  return { 월여유자금: r.S, 비상금목표: r.E, 비상금충족: r.emergencyMet, 비상금월적립: r.emergMonthly, 목표: r.goal ? { 이름: r.goal.name, 금액: r.goal.amount, 남은개월: r.goal.months, 월저축: r.goal.monthly, 위험자산비율: r.goal.riskPct } : null,
+    장기투자: r.L, 안전자산: r.safe, 예적금: r.safeDeposit, 채권형: r.bond, 위험자산: r.risky, 위험자산비율: r.riskPct, 성향상한: r.capRisk, 해외지수: r.overseas, 국내지수: r.domestic, 개별주식: r.stock, 코인: r.coin, 해외국내비율: `${r.opts.overseas}:${100 - r.opts.overseas}`, 성향: r.typeName, 자유롭게쓸돈: r.free };
+}
+const CARD_FACTS = "자산 설계: 돈의 역할을 비상금(지킬 돈)·목표 자금(쓸 돈)·장기 자산(불릴 돈)으로 먼저 나누고 불릴 돈 안에서만 투자 비중을 정함. 비상금은 생활비 3개월(직장인)~6개월(프리랜서)(토스피드). 50/30/20 규칙(Stash). 3년 이하 목표는 위험자산 0%. 월급날 순서대로 먼저 떼기, 한 달에 한 번 점검. 채권형: 나라·회사에 돈을 빌려주고 이자를 받음, 주식보다 변동 작음, 금리 오르면 가격 잠깐 하락. 해외 지수: S&P500은 1981년 이후 원화 기준 연 8.6% 정도(출처 프리즘, 과거 기록일 뿐 보장 아님), 환율 변동 위험. 국내 지수: 환율 영향 없음, 변동이 크고 장기 수익률 들쭉날쭉. 예적금: 1인당 은행별 1억 원까지 예금자보호(복지로). 코인: 변동 매우 큼, 적극투자형 이상만 위험자산의 10%까지. 개별 주식: 위험자산의 20%까지. 적립식: 매달 같은 금액, 평균 단가가 고르게. 분산: 한쪽 손실을 다른 쪽이 버팀.";
+function withTimeout(p, ms, ctrl) { return Promise.race([p, new Promise((_, rej) => setTimeout(() => { try { ctrl && ctrl.abort(); } catch (e) { } rej(new Error("timeout")); }, ms))]); }
+
+async function ensureExplain(bp) {
+  if (bp.ai || ui.explaining[bp.id]) return;
+  ui.explaining[bp.id] = true;
+  const r = bp.result;
+  let out = null;
+  try {
+    const sample = await withTimeout(getSample(), 11000);
+    if (sample) {
+      const ctrl = new AbortController();
+      const prompt = `너는 모아플랜의 자산 설계 코치야. 투자 지식이 없는 20~30대에게 해요체로 쉽게 설명해.
+아래 설계도 숫자만 사용하고 새로 계산하지 마. 상품·종목·코인 이름, 매수·매도 시점, 수익 보장 표현은 쓰지 마.
+반드시 JSON 하나만 출력해: {"summary":"설계도 핵심 한두 문장","diagnosis":"지금 상황 진단 한두 문장","tips":["실천 팁","실천 팁","실천 팁"]}
+[설계도] ${JSON.stringify(bpSummaryForAI(r))}`;
+      const res = await withTimeout(sample(prompt, { signal: ctrl.signal, modelTier: "default" }), 25000, ctrl);
+      const m = (res.text || "").match(/\{[\s\S]*\}/);
+      const j = m ? JSON.parse(m[0]) : null;
+      if (j && typeof j.summary === "string" && typeof j.diagnosis === "string" && Array.isArray(j.tips) && j.tips.length >= 3) {
+        const all = [j.summary, j.diagnosis, ...j.tips.slice(0, 3)].join(" ");
+        if (checkAnswer(all, r)) out = { summary: j.summary, diagnosis: j.diagnosis, tips: j.tips.slice(0, 3).map(String), source: "claude" };
+        else out = Object.assign(ruleExplain(r), { note: "AI 설명이 검사(금지 표현·계산하지 않은 숫자)를 통과하지 못해 기본 설명으로 대신했어요." });
+      }
+    }
+  } catch (e) { out = Object.assign(ruleExplain(r), { note: "AI 응답이 늦어 기본 설명으로 대신했어요." }); }
+  bp.ai = out || ruleExplain(r);
+  ui.explaining[bp.id] = false; save();
+  const el = document.getElementById("ai-explain");
+  if (el && ui.screen === "blueprint") el.innerHTML = explainHtml(bp);
+}
+
+// ===== 3-6 투자 공부 카드 (RQ-8) =====
+function studyList(bp) {
+  const mine = bpCardKeys(bp.result), common = ["dca", "diversify", "cost"], other = Object.keys(CARDS).filter(k => !mine.includes(k) && !common.includes(k) && !DESIGN_KEYS.includes(k));
+  const cls = t => t === "자산 설계" ? "" : t === "공통" ? "g" : t === "안전자산" ? "o" : "o";
+  const ic = t => t === "자산 설계" ? I.plan : I.book;
+  const row = k => `<button class="scard" data-act="openCard" data-v="${k}"><div class="iconbox ${cls(CARDS[k].tag)}">${ic(CARDS[k].tag)}</div><div><div class="t">${CARDS[k].title}</div><div class="d">${CARDS[k].short}</div></div>${(me().cardsRead || []).includes(k) ? `<span class="badge pill ok">읽음</span>` : `<span class="badge">${I.chev}</span>`}</button>`;
+  const read = DESIGN_KEYS.filter(k => (me().cardsRead || []).includes(k)).length;
+  return `<div class="grid g2"><div><div class="between"><div class="sec-t">① 자산 설계 기초 · 돈을 나누는 원리</div><span class="xs mute">${read}/${DESIGN_KEYS.length} 읽음</span></div><div class="grid" style="gap:8px">${DESIGN_KEYS.map(row).join("")}</div></div>
+    <div><div class="sec-t">② 내 설계도에 든 자산</div><div class="grid" style="gap:8px">${mine.map(row).join("")}</div>
+    <div class="sec-t">③ 투자할 때 알면 좋은 것</div><div class="grid" style="gap:8px">${common.map(row).join("")}</div>
+    <div class="sec-t">④ 다른 자산 종류</div><div class="grid" style="gap:8px">${other.map(row).join("")}</div>
+    <div class="infobox mt16">카드 본문은 팀이 출처와 함께 작성했어요. 과거 수치는 기간과 출처를 붙였고, 미래 수익을 보장하지 않아요.</div></div></div>`;
+}
+function scrCard() {
+  const k = ui.cardKey, c = CARDS[k], bp = activeBp();
+  return `<button class="link sub" data-act="cardBack" style="margin-bottom:14px">${I.back} 공부 카드 목록</button>
+  ${(() => { ui._lbl = c.tag === "자산 설계" ? ["핵심", "흔한 실수"] : ["대체로 이런 경향", "주요 위험"]; return ""; })()}<div class="eyebrow">STUDY CARD · ${c.tag}</div><h1 class="hero">${c.title}</h1><div class="lead">${c.short}</div>
+  <div class="grid g3 mt24">
+    <div class="card"><div class="iconbox g">${I.chart}</div><h3 class="mt12">${ui._lbl[0]}</h3><p class="small mt8">${c.trend}</p></div>
+    <div class="card"><div class="iconbox o">${I.alert.replace('width="16" height="16"', "")}</div><h3 class="mt12">${ui._lbl[1]}</h3><p class="small mt8">${c.risk}</p></div>
+    <div class="card" style="border:1.5px solid var(--sky)"><div class="iconbox">${I.plan}</div><h3 class="mt12">내 설계도에서</h3><p class="small mt8" style="font-weight:600">${esc(cardRole(k, bp && bp.result))}</p></div></div>
+  <div class="card mt16"><div class="small"><b>출처</b>${c.tag === "자산 설계" ? " · 모아플랜 규칙 엔진의 기준과 같아요" : " · 과거 기록일 뿐 미래 수익을 보장하지 않아요"}</div><div class="mt8">${c.src.map(s => `<div class="small"><a href="${SRC[s][1]}" target="_blank" rel="noopener">${SRC[s][0]}</a></div>`).join("")}</div></div>
+  <button class="btn primary mt20" data-act="askAbout" data-v="${k}">${I.chat.replace("<svg", '<svg width="16" height="16"')} AI에게 더 물어보기</button>`;
+}
+
+// ===== 3-7 미래 자산 시뮬레이션 (RQ-9) =====
+function longTermActualByMonth(u, bp0month) {
+  const pts = []; let cum = 0;
+  [...u.checkins].sort((a, b) => a.month < b.month ? -1 : 1).forEach(c => { const v = c.values; cum += (v.safe || 0) + (v.bond || 0) + (v.overseas || 0) + (v.domestic || 0) + (v.stock || 0) + (v.coin || 0); pts.push({ m: monthsBetween(bp0month, c.month) + 1, v: c.valuation != null && c.valuation !== "" ? cumSafe(u, c.month) + Number(c.valuation) : cum }); });
+  return pts;
+}
+function cumSafe(u, upto) { return u.checkins.filter(c => c.month <= upto).reduce((s, c) => s + (c.values.safe || 0) + (c.values.bond || 0), 0); }
+function futureChart(sim, months, dots, w = 680, h = 260) {
+  const pad = { l: 8, r: 8, t: 14, b: 26 };
+  const max = Math.max(sim.series.bull[months], sim.paid[months], 1) * 1.05;
+  const X = m => pad.l + m / months * (w - pad.l - pad.r), Y = v => h - pad.b - v / max * (h - pad.t - pad.b);
+  const step = Math.max(1, Math.floor(months / 60));
+  const idx = []; for (let m = 0; m <= months; m += step) idx.push(m); if (idx[idx.length - 1] !== months) idx.push(months);
+  const path = arr => idx.map((m, i) => (i ? "L" : "M") + X(m).toFixed(1) + " " + Y(arr[m]).toFixed(1)).join(" ");
+  const band = idx.map((m, i) => (i ? "L" : "M") + X(m).toFixed(1) + " " + Y(sim.series.bull[m]).toFixed(1)).join(" ") + " " + [...idx].reverse().map(m => "L" + X(m).toFixed(1) + " " + Y(sim.series.bear[m]).toFixed(1)).join(" ") + "Z";
+  const grid = [0.25, 0.5, 0.75, 1].map(f => `<line x1="${pad.l}" x2="${w - pad.r}" y1="${Y(max * f / 1.05)}" y2="${Y(max * f / 1.05)}" stroke="#EEF1F6" stroke-dasharray="3 4"/>`).join("");
+  const ticks = [0, Math.round(months / 2), months].map(m => `<text x="${X(m)}" y="${h - 6}" font-size="11" fill="#98A3B8" text-anchor="${m === 0 ? "start" : m === months ? "end" : "middle"}">${m === 0 ? "지금" : m % 12 === 0 ? m / 12 + "년" : m + "개월"}</text>`).join("");
+  const dd = dots.filter(d => d.m <= months).map(d => `<circle cx="${X(d.m)}" cy="${Y(d.v)}" r="4.5" fill="#B9471F" stroke="#fff" stroke-width="1.5"/>`).join("");
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${months / 12}년 예상 자산 그래프">${grid}<path d="${band}" fill="#1F5FCC" opacity=".12"/><path d="${path(sim.paid)}" fill="none" stroke="#98A3B8" stroke-width="1.6" stroke-dasharray="5 5"/><path d="${path(sim.series.base)}" fill="none" stroke="#1F5FCC" stroke-width="2.8"/><circle cx="${X(months)}" cy="${Y(sim.series.base[months])}" r="5" fill="#1F5FCC"/>${dd}${ticks}</svg>`;
+}
+function scrFuture() {
+  const u = me(), bp = activeBp(u);
+  if (!bp) return noBp();
+  const r = bp.result;
+  if (!u.seen.future) { u.seen.future = 1; log("future_viewed"); save(); }
+  if (ui.slider == null || ui.sliderBp !== bp.id) { ui.slider = r.L; ui.sliderBp = bp.id; }
+  return `<div class="head-row"><div><div class="eyebrow">FUTURE ASSETS</div><h1 class="hero">설계도대로 하면 <em>${ui.period / 12}년 뒤</em></h1><div class="lead">장기 투자 버킷(안전·위험)을 월 복리로 계산했어요. 비관·기본·낙관 3개 시나리오.</div></div>
+  <div class="periods">${[36, 60, 120].map(p => `<button class="chip sm ${ui.period === p ? "on" : ""}" data-act="period" data-v="${p}">${p / 12}년</button>`).join("")}</div></div>
+  <div class="grid g-main"><div class="card" id="future-main">${futureMain(u, bp)}</div>
+  <div class="stack"><div class="card"><h3>장기 투자 월 금액 바꿔 보기</h3>
+    <div class="between mt12"><span class="small muted">장기 투자 월</span><b style="font-size:22px" class="num" id="sl-val">${ui.slider}만 원</b></div>
+    <input type="range" id="sl" min="0" max="${Math.max(r.room + 40, 100)}" step="1" value="${ui.slider}" data-live="slider">
+    <div id="sl-warn">${sliderWarn(r)}</div>
+    <div class="xs mute mt8">비율은 그대로(안전 ${100 - r.riskPct} : 위험 ${r.riskPct}). 1초 안에 그래프가 바뀌어요.</div>
+    <button class="btn soft full mt16" data-act="applySlider" ${ui.slider === r.L ? "disabled" : ""} id="sl-apply">이 금액으로 설계도 바꾸기</button>
+    <div class="xs mute mt8">적용은 AI 질문의 조정 흐름을 거쳐 성향 상한을 확인해요 (3P).</div></div>
+   <div class="card"><h3>가정</h3><div class="kv"><span>안전자산</span><b>연 3%</b></div><div class="kv"><span>위험자산 비관 · 기본 · 낙관</span><b>0 · 5 · 8%</b></div><div class="kv"><span>계산</span><b>월 복리, 세금·수수료 미반영</b></div></div></div></div>`;
+}
+function sliderWarn(r) {
+  const v = ui.slider;
+  if (v > r.room) return `<div class="warnbox">여유자금보다 ${v - r.room}만 원 많아요. ${r.goal ? r.goal.name + "이 줄어요." : "생활비가 줄어요."}</div>`;
+  return "";
+}
+function futureMain(u, bp) {
+  const r = bp.result, months = ui.period;
+  const sim = simulateFuture(r, months, ui.slider);
+  const first = u.blueprints.filter(b => b.version).sort((a, b) => a.version - b.version)[0];
+  const dots = longTermActualByMonth(u, first ? first.month : bp.month);
+  return `<div class="small muted">장기 투자 월 ${ui.slider}만 원 · ${months / 12}년 뒤 (기본)</div>
+  <div style="font-size:34px;font-weight:800;letter-spacing:-.02em" class="num">${approx(sim.at(months, "base"))}</div>
+  <div class="small muted">범위 ${won(Math.round(sim.at(months, "bear") / 100) * 100)} ~ ${won(Math.round(sim.at(months, "bull") / 100) * 100)} · 넣은 돈 ${won(sim.paid[months])} · <b style="color:var(--blue)">넣은 돈보다 +${won(sim.at(months, "base") - sim.paid[months])}</b></div>
+  <div class="chart-wrap mt16">${futureChart(sim, months, dots)}</div>
+  <div class="row wrap xs muted mt8" style="gap:14px"><span><i style="display:inline-block;width:14px;height:8px;background:rgba(31,95,204,.15);border-radius:2px"></i> 비관~낙관 범위</span><span><i style="display:inline-block;width:14px;height:3px;background:#1F5FCC"></i> 기본</span><span><i style="display:inline-block;width:14px;border-top:2px dashed #98A3B8"></i> 넣은 돈</span><span><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#B9471F"></i> 실제 기록 (체크인)</span></div>
+  <div class="grid g3 mt16">${[12, 36, 60, 120].filter(m => m <= months).slice(-3).map(m => `<div class="card tight" style="box-shadow:none;background:#F8FAFE"><div class="xs mute">${m / 12}년 뒤</div><b class="num">${approx(sim.at(m, "base"))}</b></div>`).join("")}</div>
+  <div class="disclaimer">${I.alert}<span>수익률은 과거 기록을 바탕으로 한 가정이며 보장되지 않아요.</span></div>`;
+}
+
+// ===== 3-8 홈 대시보드 (RQ-11) =====
+function dash(u) {
+  const bp = activeBp(u), r = bp && bp.result;
+  const a = u.assets || {};
+  const sumV = k => u.checkins.reduce((s, c) => s + (Number(c.values[k]) || 0), 0);
+  const initialRisky = (a.domStock || 0) + (a.ovsStock || 0) + (a.etf || 0) + (a.coin || 0);
+  const riskyDep = sumV("overseas") + sumV("domestic") + sumV("stock") + sumV("coin");
+  const withVal = [...u.checkins].filter(c => c.valuation !== "" && c.valuation != null).sort((x, y) => x.month < y.month ? -1 : 1).pop();
+  const actualRisky = withVal ? Number(withVal.valuation) : initialRisky + riskyDep;
+  const actualSafe = sumV("safe") + sumV("bond");
+  const total = (a.savings || 0) + (a.etc || 0) + (a.bondA || 0) + (a.pension || 0) + sumV("emergency") + sumV("goal") + actualSafe + actualRisky;
+  const last = [...u.checkins].sort((x, y) => x.month < y.month ? -1 : 1).pop();
+  const lastDelta = last ? Object.values(last.values).reduce((s, v) => s + (Number(v) || 0), 0) : 0;
+  const lt = actualSafe + actualRisky;
+  const actualRiskPct = lt ? Math.round(actualRisky / lt * 100) : null;
+  const drift = r && actualRiskPct != null ? actualRiskPct - r.riskPct : 0;
+  const lastAt = last ? last.at : (bp ? bp.createdAt : null);
+  const idleDays = lastAt ? daysSince(lastAt) : 0;
+  return { bp, r, total, lastDelta, hasLast: !!last, actualRiskPct, drift, idleDays,
+    goalNow: r && r.goal ? r.A + goalDeposited(u) : 0,
+    emergNow: (a.savings || 0) + sumV("emergency") };
+}
+function scrHome() {
+  const u = me(), d = dash(u), r = d.r;
+  const hello = `<div class="head-row"><div><div class="eyebrow">GOOD TO SEE YOU AGAIN 👋</div><h1 class="hero">안녕하세요, <em>${esc(nick())}</em>님</h1><div class="lead">작은 체크인이 쌓여 설계도대로 가는 힘이 돼요.</div></div></div>`;
+  if (!d.bp) return hello + `<div class="grid g-main"><div class="herocard"><div class="tag">전재산</div><div class="big num mt16">${won(d.total)}</div><div class="lbl mt8">입력한 자산 기준</div></div>${noBp()}</div>`;
+  const ch = checkinThisMonth(u);
+  const alerts = [];
+  if (Math.abs(d.drift) >= RULES.driftAlert) alerts.push(`<button class="warnbox between" style="width:100%;text-align:left" data-act="askDrift"><span>${I.alert} 위험자산이 설계보다 ${Math.abs(d.drift)}%p ${d.drift > 0 ? "많아요" : "적어요"}</span><b>맞추기 ›</b></button>`);
+  if (d.idleDays > RULES.checkinAlertDays) alerts.push(`<button class="warnbox between" style="width:100%;text-align:left" data-act="go" data-v="checkin"><span>${I.alert} 체크인을 ${d.idleDays}일째 안 했어요</span><b>기록하기 ›</b></button>`);
+  const sim = simulateFuture(r, 120);
+  return hello + `<div class="grid g-main"><div class="stack">
+    <div class="herocard"><div class="between"><span class="tag">${I.wallet.replace("<svg", '<svg width="14" height="14"')} 내 전재산</span><button data-act="tab" data-v="blueprint" style="color:#fff;font-size:20px">↗</button></div>
+      <div class="lbl mt16">전재산 = 입력 자산 + 체크인 누적</div><div class="big num">${d.total.toLocaleString()}<small>만 원</small></div>
+      <div class="lbl mt8">${d.hasLast ? `지난 체크인 +${d.lastDelta}만 원` : "첫 체크인을 하면 쌓이기 시작해요"}</div></div>
+    ${alerts.join("")}
+    ${salaryCard(d.bp, true)}
+    ${wealthCard(u, d.bp)}
+    <div class="card"><div class="between"><h3>장기 투자 비중</h3><span class="xs mute">설계 vs 실제</span></div>
+      ${barRow("설계", 100 - r.riskPct, r.riskPct)}
+      ${d.actualRiskPct != null ? barRow("실제", 100 - d.actualRiskPct, d.actualRiskPct) : `<div class="xs mute mt12">체크인을 하면 실제 비중이 보여요.</div>`}
+      <div class="xs mute mt8">투자 평가금액은 체크인 때 선택해서 넣어요. 10%p 이상 벌어지면 알려 드려요.</div></div>
+    <button class="card" style="width:100%;text-align:left;display:block" data-act="tab" data-v="future"><div class="between"><h3>10년 뒤 내 장기 투자</h3><span class="link">보기 ›</span></div><div class="row mt8" style="gap:8px"><b style="font-size:20px" class="num">${approx(sim.at(120, "base"))}</b><span class="xs mute">넣은 돈 ${won(sim.paid[120])}</span></div><div class="chart-wrap mt8">${futureChart(sim, 120, [], 680, 150)}</div></button>
+   </div><div class="stack">
+    <div class="card"><div class="row"><div class="iconbox">${I.spark}</div><h3>이번 달 나의 할 일</h3></div>
+      <div class="todo ${ch ? "done" : ""} mt8"><span class="dot">${ch ? I.check : 1}</span><div><div class="t">${mLabel(monthKey())} 체크인 남기기</div><div class="xs mute">버킷별로 실제 넣은 금액 기록 · +${RULES.points.checkin}P</div></div></div>
+      ${r.order.filter(o => !o.done).slice(0, 2).map((o, i) => `<div class="todo"><span class="dot">${i + 2}</span><div><div class="t">${esc(o.text)}</div></div></div>`).join("")}
+      <button class="btn ${ch ? "ghost" : "soft"} full mt12" data-act="go" data-v="${ch ? "checkinResult" : "checkin"}">${ch ? `${mLabel(monthKey())} 체크인 결과 보기` : `${mLabel(monthKey())} 체크인 시작 +`}</button></div>
+    <div class="navycard"><div class="iconbox w">${I.bot}</div><h3 class="mt12" style="font-size:18px">설계도에 궁금한 게 있나요?</h3><div class="small muted mt8">"안전자산을 더 늘리고 싶어", "해외 비중을 바꾸고 싶어"처럼 물어보면 성향 상한 안에서 바꿔 드려요.</div><button class="link mt16" style="color:#fff" data-act="tab" data-v="ai">질문 시작하기 ${I.arrow}</button></div>
+    <div class="card"><div class="between"><h3>포인트</h3><b style="color:var(--blue)">${points()}P</b></div><div class="xs mute mt8">질문 −1 · 조정 적용 −3 · 체크인 +2</div></div>
+   </div></div>`;
+}
+function barRow(label, safe, risky) {
+  return `<div class="mt12"><div class="between small"><b>${label}</b><span class="muted">안전 ${safe}% · 위험 ${risky}%</span></div><div class="stackbar mt8"><i class="c-safe" style="width:${safe}%"></i><i class="c-ovs" style="width:${risky}%"></i></div></div>`;
+}
+
+// ===== 월급 100 배분 그래프 · 전재산 구성 그래프 =====
+const SEG_C = { fixed: "#9AA6B8", living: "#C3CBD8", debt: "#7D889B", free: "#1F5FCC", emergency: "#5E9C98", goal: "#E0A458", safe: "#8FB4F0", bond: "#BFD3F6", overseas: "#1F5FCC", domestic: "#15233B", stock: "#6E86B3", coin: "#C9A13B", rest: "#E3E7EE", other: "#C9CFDA" };
+function segBar(parts, total, h = 34) {
+  return `<div class="segbar" style="height:${h}px">${parts.filter(p => p.v > 0).map(p => { const w = p.v / total * 100; return `<i style="flex:${p.v};background:${p.c};color:${p.dark ? "#fff" : "#15233B"}" title="${esc(p.l)} ${p.v}만 원 (${Math.round(w)}%)">${w >= 15 ? `<span>${esc(p.s || p.l)} ${Math.round(w)}%</span>` : ""}</i>`; }).join("")}</div>`;
+}
+function segLegend(parts, base, baseLabel) {
+  return `<div class="seglegend">${parts.filter(p => p.v > 0).map(p => `<div class="li"><span class="sw" style="background:${p.c}"></span><span>${esc(p.l)}</span><b class="num">${p.v}만 원</b><span class="mute num">${baseLabel} ${pct(p.v, base)}%</span></div>`).join("")}</div>`;
+}
+function chipLegend(parts, base) {
+  return `<div class="chiplegend">${parts.filter(p => p.v > 0).map(p => `<span><i style="background:${p.c}"></i>${esc(p.s || p.l)} <b>${p.v}</b><em>${pct(p.v, base)}%</em></span>`).join("")}</div>`;
+}
+function salaryParts(bp) {
+  const r = bp.result, p = (bp.inputs && bp.inputs.profile) || me().profile;
+  const top = [{ l: "고정 지출", s: "고정", v: p.fixed, c: SEG_C.fixed, dark: true }, { l: "생활비", v: p.living, c: SEG_C.living }, { l: "대출 상환", s: "대출", v: p.debt || 0, c: SEG_C.debt, dark: true }, { l: "여유자금", s: "여유", v: r.S, c: SEG_C.free, dark: true }];
+  const rw = rowsOf(r);
+  const free = [
+    { l: "비상금 (예적금)", s: "비상금", v: rw.emergency, c: SEG_C.emergency, dark: true },
+    { l: r.goal ? r.goal.name + (r.goal.riskPct ? "" : " (예적금)") : "목표", s: r.goal ? r.goal.name : "목표", v: rw.goal, c: SEG_C.goal },
+    { l: "장기 · 예적금", s: "예적금", v: rw.safe, c: SEG_C.safe },
+    { l: "장기 · 채권형", s: "채권", v: rw.bond, c: SEG_C.bond },
+    { l: "장기 · 해외 지수형", s: "해외", v: rw.overseas, c: SEG_C.overseas, dark: true },
+    { l: "장기 · 국내 지수형", s: "국내", v: rw.domestic, c: SEG_C.domestic, dark: true },
+    { l: "장기 · 개별 주식", s: "주식", v: rw.stock, c: SEG_C.stock, dark: true },
+    { l: "장기 · 코인", s: "코인", v: rw.coin, c: SEG_C.coin },
+    { l: "자유롭게 쓸 돈", s: "자유", v: rw.free, c: SEG_C.rest }];
+  return { p, top, free };
+}
+function salaryCard(bp, compact) {
+  const r = bp.result, { p, top, free } = salaryParts(bp);
+  const freePct = pct(r.S, p.income);
+  const saveV = rowsOf(r).emergency + (r.goal ? r.goal.safe : 0) + r.safe, invV = (r.goal ? r.goal.risky : 0) + r.risky;
+  return `<div class="card"><div class="between"><h3>월급의 흐름</h3><span class="xs mute">세후 ${p.income}만 원 = 100</span></div>
+    <div class="small muted mt8">월급의 <b style="color:var(--blue)">${freePct}%</b>가 여유자금이에요. 그중 저축·안전자산 ${pct(saveV, r.S)}%, 투자 ${pct(invV, r.S)}%로 나눠요.</div>
+    ${compact ? chipLegend(top, p.income).replace('class="chiplegend"', 'class="chiplegend" style="margin:14px 0 8px"') : ""}<div class="${compact ? "" : "mt16"}">${segBar(top, p.income)}</div>
+    <div class="funnel" style="margin-left:${Math.min(100 - freePct, 85)}%"></div>
+    <div class="xs" style="font-weight:700;color:var(--blue);margin:2px 0 6px">여유자금 ${r.S}만 원은 설계도대로 이렇게 ↓</div>
+    ${segBar(free, r.S)}
+    ${compact ? chipLegend(free, r.S) + `<button class="link mt12" data-act="tab" data-v="blueprint">설계도에서 자세히 ›</button>`
+      : `<div class="grid g2 mt16" style="gap:20px"><div><div class="sec-t" style="margin-top:0">월급 ${p.income}만 원</div>${segLegend(top, p.income, "월급의")}</div><div><div class="sec-t" style="margin-top:0">여유자금 ${r.S}만 원</div>${segLegend(free, r.S, "여유의")}</div></div>`}</div>`;
+}
+function wealthParts(u, bp) {
+  const r = bp.result, a = u.assets || {};
+  const sumV = k => u.checkins.reduce((s, c) => s + (Number(c.values[k]) || 0), 0);
+  const savings = a.savings || 0;
+  const emerg = Math.min(savings, r.E) + sumV("emergency");
+  let excess = Math.max(0, savings - r.E), goalNow = 0;
+  if (r.goal) { const g0 = Math.min(excess, r.goal.amount); goalNow = g0 + sumV("goal"); excess -= g0; }
+  const withVal = [...u.checkins].filter(c => c.valuation !== "" && c.valuation != null).sort((x, y) => x.month < y.month ? -1 : 1).pop();
+  const ltRisky = withVal ? Number(withVal.valuation) : (a.domStock || 0) + (a.ovsStock || 0) + (a.etf || 0) + (a.coin || 0) + sumV("overseas") + sumV("domestic") + sumV("stock") + sumV("coin");
+  const ltSafe = excess + (a.bondA || 0) + sumV("safe") + sumV("bond");
+  const other = (a.pension || 0) + (a.etc || 0);
+  return { emerg, goalNow, ltSafe, ltRisky, other, total: emerg + goalNow + ltSafe + ltRisky + other };
+}
+function wealthCard(u, bp) {
+  const r = bp.result, w = wealthParts(u, bp);
+  const parts = [{ l: "비상금", v: w.emerg, c: SEG_C.emergency, dark: true }, { l: r.goal ? r.goal.name : "목표", s: r.goal ? r.goal.name : "목표", v: w.goalNow, c: SEG_C.goal }, { l: "장기 · 안전", s: "장기 안전", v: w.ltSafe, c: SEG_C.safe }, { l: "장기 · 위험", s: "장기 위험", v: w.ltRisky, c: SEG_C.overseas, dark: true }, { l: "기타 (연금 등)", s: "기타", v: w.other, c: SEG_C.other }];
+  const ltNow = w.ltSafe + w.ltRisky, ltTarget = r.L * 12;
+  const rowP = (icon, name, now, target, sub, cls) => { const f = target ? Math.min(100, pct(now, target)) : 0; return `<div class="fillrow"><div class="between"><span class="row" style="gap:8px"><i class="dotc" style="background:${cls}"></i><b>${name}</b></span><span class="num small"><b>${now.toLocaleString()}</b><span class="mute"> / ${target ? target.toLocaleString() + "만 원" : "-"}</span></span></div><div class="progress mt8"><i style="width:${f}%;background:${cls}"></i></div><div class="between xs mute mt8"><span>${sub}</span><span>${target ? (now >= target ? "다 채웠어요 ✓" : `${f}% · ${(target - now).toLocaleString()}만 원 남음`) : ""}</span></div></div>`; };
+  return `<div class="card"><div class="between"><h3>전재산 구성</h3><span class="xs mute">지금 ${w.total.toLocaleString()}만 원 = 100</span></div>
+    <div class="small muted mt8">설계도가 정한 자리에 돈이 얼마나 채워졌는지 봐요.</div>
+    <div class="mt16">${w.total ? segBar(parts, w.total, 28) + chipLegend(parts, w.total) : `<div class="xs mute">아직 자산이 없어요.</div>`}</div>
+    <div class="mt16">
+      ${rowP("", "비상금", Math.min(w.emerg, r.E), r.E, `생활비 ${r.k}개월치 · 지킬 돈`, SEG_C.emergency)}
+      ${r.goal ? rowP("", esc(r.goal.name), w.goalNow, r.goal.amount, `${monthLabel(u.goal.deadline)}까지 · 쓸 돈`, SEG_C.goal) : ""}
+      ${r.L ? rowP("", "장기 자산", ltNow, ltTarget, `1년 차 목표(월 ${r.L} × 12) · 불릴 돈 · 지금 안전 ${pct(w.ltSafe, ltNow || 1)} : 위험 ${pct(w.ltRisky, ltNow || 1)} (설계 ${100 - r.riskPct} : ${r.riskPct})`, SEG_C.overseas) : ""}
+      ${w.other ? `<div class="between small mt12"><span class="muted">기타 자산 (연금·청약·기타)</span><b class="num">${w.other.toLocaleString()}만 원</b></div>` : ""}
+    </div></div>`;
+}
+
+// ===== 3-9 월간 체크인 (RQ-10) =====
+function planForMonth(u, bp) {
+  const plan = {}; buckets(bp.result).forEach(b => plan[b.key] = b.plan);
+  const nm = u.nextMonth && u.nextMonth.month === monthKey() ? u.nextMonth : null;
+  if (nm) {
+    if (nm.goal) plan.goal = nm.goal;
+    let cut = nm.longTermCut || 0;
+    for (const k of ["safe", "bond", "overseas", "domestic", "stock", "coin"]) { if (!cut) break; const c = Math.min(plan[k] || 0, cut); if (plan[k] != null) { plan[k] -= c; cut -= c; } }
+    if (nm.extra) { const k = plan.goal != null ? "goal" : "safe"; plan[k] = (plan[k] || 0) + nm.extra; }
+  }
+  return { plan, nm };
+}
+function scrCheckin() {
+  const u = me(), bp = activeBp(u);
+  if (!bp) return noBp();
+  const { plan, nm } = planForMonth(u, bp);
+  const ex = checkinThisMonth(u);
+  const bs = buckets(bp.result);
+  if (F._init !== monthKey()) { F._init = monthKey(); bs.forEach(b => F["c_" + b.key] = ex ? ex.values[b.key] : plan[b.key]); F.valuation = ex ? ex.valuation : ""; F.big = ex ? ex.big : ""; F.note = ex ? ex.note : ""; }
+  return `<button class="link sub" data-act="tab" data-v="home" style="margin-bottom:14px">${I.back} 홈</button>
+  <div class="grid g-main"><div class="card" style="padding:30px"><div class="eyebrow">MONTHLY CHECK-IN</div><h2>${mLabel(monthKey())}, 얼마 넣으셨나요?</h2>
+    <div class="infobox">설계 금액이 미리 채워져 있어요. 다른 칸만 고쳐 주세요.${nm ? " (지난달 조정안이 반영됐어요)" : ""}</div>
+    ${bs.map(b => numField("c_" + b.key, `${b.label} <span class="xs mute" style="font-weight:500">설계 ${plan[b.key]}</span>`)).join("")}
+    ${numField("valuation", "투자 평가금액 (선택)", { ph: "비워 두면 넣은 금액으로 계산", help: "지금 가진 주식·펀드·ETF 등 투자자산을 모두 판다고 하면 얼마인지 대략 넣어요. 설계 대비 실제 비중을 계산하는 데만 써요." })}
+    <div class="field"><span class="lab">큰 지출이 있었나요? <span class="xs mute">(선택)</span></span><div class="chips">${["경조사", "의료", "여행·휴가", "기타", "없었어요"].map(x => `<button class="chip sm ${F.big === x ? "on" : ""}" data-act="setF" data-k="big" data-v="${x}">${x}</button>`).join("")}</div></div>
+    ${textField("note", "메모 (선택)", { ph: "예: 친구 결혼식" })}
+    ${ui.confirm.checkin ? `<div class="warnbox">${esc(ui.confirm.checkin)} 맞으면 기록하기를 한 번 더 눌러 주세요.</div>` : ""}
+    <button class="btn primary full mt24" data-act="checkinSave">${ex ? "다시 기록하기" : "기록하기"}</button></div>
+  <div class="stack"><div class="card"><h3>왜 체크인하나요?</h3><p class="small muted mt8">설계도와 실제가 얼마나 다른지 보고, 부족하면 다음 달 조정안을 계산해 드려요. 체크인하면 ${RULES.points.checkin}포인트를 받아요.</p></div>
+  <div class="card"><h3>지난 기록</h3>${u.checkins.length ? [...u.checkins].reverse().slice(0, 6).map(c => `<div class="kv"><span>${monthLabel(c.month)}</span><b class="num">${Object.values(c.values).reduce((s, v) => s + (Number(v) || 0), 0)}만 원</b></div>`).join("") : `<div class="xs mute mt8">아직 기록이 없어요.</div>`}</div></div></div>`;
+}
+function scrCheckinResult() {
+  const u = me(), bp = activeBp(u), ch = checkinThisMonth(u);
+  if (!bp || !ch) return scrCheckin();
+  const r = bp.result;
+  const st = { monthsLeft: u.goal && !u.goal.none ? monthsBetween(ch.month, u.goal.deadline) - 1 : 0, existing: r.A, depositedAfter: goalDeposited(u) };
+  const plan = ch.plan || planForMonth(u, bp).plan;
+  const pseudo = Object.assign({}, r); // 체크인 당시 계획 기준 비교
+  const res = adjustAfterCheckin(Object.assign(pseudo, { emergMonthly: plan.emergency ?? r.emergMonthly, goal: r.goal ? Object.assign({}, r.goal, { monthly: plan.goal ?? r.goal.monthly }) : null, safeDeposit: plan.safe ?? (r.safeDeposit != null ? r.safeDeposit : r.safe), bond: plan.bond ?? (r.bond || 0), overseas: plan.overseas ?? r.overseas, domestic: plan.domestic ?? r.domestic, stock: plan.stock ?? r.stock, coin: plan.coin ?? r.coin }), ch.values, st);
+  const lines = res.diffs.map(d => d.diff === 0 ? null : `${ija(d.label)} ${Math.abs(d.diff)}만 원 ${d.diff < 0 ? "적어요" : "많아요"}`).filter(Boolean);
+  const okList = res.diffs.filter(d => d.diff === 0).map(d => d.label);
+  return `<button class="link sub" data-act="tab" data-v="home" style="margin-bottom:14px">${I.back} 홈</button>
+  <div class="herocard"><div class="tag">${I.check} ${mLabel(ch.month)} 기록 완료 · +${RULES.points.checkin}P</div>
+    <div class="big mt16" style="font-size:28px">${lines.length ? esc(lines[0]) : "설계도대로 넣었어요 👏"}</div>
+    <div class="lbl mt8">${okList.length ? okList.join(", ") + " 계획대로" : ""}${lines.length > 1 ? " · " + lines.slice(1).join(" · ") : ""}</div></div>
+  <div class="grid g-main mt16"><div class="card"><h3 style="margin-bottom:6px">설계 대비</h3>${res.diffs.map(d => `<div class="kv"><span>${d.label}</span><b class="num" style="color:${d.diff < 0 ? "var(--warn)" : d.diff > 0 ? "var(--blue)" : "inherit"}">${d.actual} / ${d.plan}${d.diff ? ` (${d.diff > 0 ? "+" : ""}${d.diff})` : ""}</b></div>`).join("")}
+    ${ch.big && ch.big !== "없었어요" ? `<div class="xs mute mt12">큰 지출: ${esc(ch.big)}${ch.note ? " · " + esc(ch.note) : ""}</div>` : ""}</div>
+  <div class="card">${res.options.length ? `<h3>이렇게 맞춰 볼까요?</h3><div class="small muted mt8">조정안은 규칙 엔진이 계산했어요.</div>
+    <div class="opts">${res.options.map((o, i) => `<button class="opt-btn ${ui.optSel === i ? "on" : ""}" style="flex-direction:column;align-items:flex-start" data-act="optSel" data-v="${i}"><span>${esc(o.title)}</span><span class="xs mute" style="font-weight:500">${esc(o.desc)}</span></button>`).join("")}</div>
+    ${u.appliedOpt === ch.month ? `<div class="okbox">조정안을 반영했어요.</div>` : `<button class="btn primary full mt16" data-act="applyOpt" ${ui.optSel == null ? "disabled" : ""}>선택한 안으로 바꾸기</button>`}` : `<h3>조정할 게 없어요</h3><div class="small muted mt8">다음 달에도 같은 금액으로 이어가면 돼요.</div>`}
+    <button class="btn ghost full mt8" data-act="askCheckin">AI에게 물어보기</button></div></div>`;
+}
+
+// ===== 3-10 AI 질문 · 설계도 조정 (RQ-12) =====
+const SUGGEST = ["왜 이렇게 나눴어요?", "안전자산을 더 늘리고 싶어", "채권형이 뭐예요?", "해외 비중을 늘리고 싶어", "적립식이 뭐예요?", "어떤 상품을 사야 해요?"];
+function rowsOf(r) { return { emergency: r.emergMonthly || 0, goal: r.goal ? r.goal.monthly : 0, safe: r.safeDeposit != null ? r.safeDeposit : (r.safe || 0), bond: r.bond || 0, overseas: r.overseas || 0, domestic: r.domestic || 0, stock: r.stock || 0, coin: r.coin || 0, free: r.free || 0 }; }
+const ROW_L = { emergency: "비상금", goal: "목표 자금", safe: "예적금", bond: "채권형", overseas: "해외 지수형", domestic: "국내 지수형", stock: "개별 주식", coin: "코인", free: "자유" };
+function proposalHtml(p, mi) {
+  if (!p.allowed) return `<div class="proposal no"><div class="small"><b style="color:var(--warn)">${I.alert} 성향 상한을 넘어 바꿀 수 없어요</b></div><div class="xs muted mt8">${esc(p.reason)}</div><button class="btn ghost sm mt12" data-act="pickRisk" data-v="${mi}">투자 성향 바꾸기</button></div>`;
+  const keys = Object.keys(ROW_L).filter(k => p.before[k] || p.after[k]);
+  return `<div class="proposal"><div class="small"><b>설계도 변경안</b></div><table class="cmp"><tr><th>월 (만 원)</th><th>지금</th><th>변경</th></tr>${keys.map(k => `<tr><td>${ROW_L[k]}</td><td>${p.before[k]}</td><td class="${p.before[k] !== p.after[k] ? "ch" : ""}">${p.after[k]}</td></tr>`).join("")}</table>
+  <div class="okbox" style="margin-top:10px;padding:10px 12px;font-size:12.5px">${I.check} ${esc(p.reason)}</div>
+  ${p.applied ? `<div class="xs mute mt8">설계도 v${p.version}에 적용했어요.</div>` : p.dismissed ? `<div class="xs mute mt8">그대로 두기로 했어요.</div>` : `<div class="row mt12"><button class="btn primary sm" data-act="applyProp" data-v="${mi}">적용하기 · ${RULES.points.apply}P</button><button class="btn ghost sm" data-act="dismissProp" data-v="${mi}">그대로 둘게요</button></div>`}</div>`;
+}
+function scrAI() {
+  const u = me(), bp = activeBp(u);
+  if (!bp) return noBp();
+  u.messages = u.messages || [];
+  const msgs = u.messages.map((m, i) => m.role === "user" ? `<div class="msg me"><div class="bub">${esc(m.text)}</div></div>`
+    : m.role === "notice" ? `<div class="warnbox" style="align-self:center;max-width:90%">${esc(m.text)} <button class="btn sm soft" data-act="charge" style="margin-left:6px">충전하기</button></div>`
+    : `<div class="msg ai"><span class="bot">${I.bot}</span><div><div class="bub">${esc(m.text)}${m.proposal ? proposalHtml(m.proposal, i) : ""}</div><div class="meta"><span>${m.src === "claude" ? "AI 코치" : "규칙 기반 코치"} · 정보 제공 · 투자 권유 아님</span>${m.flagged ? "<span>신고됨</span>" : `<button data-act="flag" data-v="${i}">신고</button>`}</div></div></div>`).join("");
+  return `<div class="head-row"><div><div class="eyebrow">A LITTLE HELP, WHENEVER YOU NEED</div><h1 class="hero">설계도에 대해, <em>물어보세요.</em></h1><div class="lead">질문 1P · 조정 적용 3P. 숫자 계산과 상한 확인은 항상 규칙 엔진이 해요.</div></div><span class="pill blue" style="font-size:14px">${points()}P 남음</span></div>
+  <div class="card chat"><div class="chat-head"><span class="bot">${I.bot}</span><div><b>모아 설계 코치</b><div class="xs mute" id="ai-mode">${ui.aiMode === "claude" ? `AI 연결됨 (${CFG.model}) · 조정은 규칙 엔진 도구로` : ui.aiMode === "rule" ? "규칙 기반 코치 (AI 미연결)" : "연결 확인 중…"}</div></div></div>
+    <div class="msgs" id="msgs">${u.messages.length ? "" : `<div class="msg ai"><span class="bot">${I.bot}</span><div class="bub">안녕하세요, ${esc(nick())}님! 설계도 v${bp.version}을 보고 있어요. 자산 종류나 비중을 바꾸고 싶으면 말해 주세요. 성향 상한 안에서 변경안을 계산해 드릴게요.</div></div>`}${msgs}${ui.chatBusy ? `<div class="msg ai"><span class="bot">${I.bot}</span><div class="bub typing"><span></span><span></span><span></span></div></div>` : ""}</div>
+    <div class="composer"><div class="chips">${SUGGEST.map(s => `<button class="chip sm" data-act="suggest" data-v="${esc(s)}">${esc(s)}</button>`).join("")}</div>
+      <form data-form="ask"><input id="ask" data-f="ask" placeholder="무엇이든 편하게 물어보세요." value="${esc(F.ask || "")}" autocomplete="off"><button class="sendbtn" ${ui.chatBusy ? "disabled" : ""}>${I.send}</button></form>
+      <div class="xs mute mt8">${I.shield} 특정 상품·종목은 추천하지 않아요. 답변마다 신고할 수 있어요.</div></div></div>`;
+}
+const PRODUCT_RE = /(삼성|하이닉스|테슬라|애플|엔비디아|비트코인|이더리움|리플|도지|종목|어떤\s*(ETF|주식|코인|펀드|상품)|뭐\s*사|뭘\s*사|사도\s*돼|팔아야|매수|매도|언제\s*(사|팔))/i;
+function localAnswer(u, bp, q) {
+  const r = bp.result, t = RULES.types[r.typeIndex], input = inputFor(u, r.opts);
+  const doProp = req => { const v = validateProposal(input, r, req); return { v, p: mkProposal(req, v, r) }; };
+  const propText = (v, what) => v.allowed ? `${what}으로 다시 계산했어요. ${v.reason}. 아래 변경안을 보고 '적용하기'를 누르면 설계도가 바뀌어요.` : v.reason;
+  if (PRODUCT_RE.test(q)) return { text: `특정 상품이나 종목, 코인 이름은 추천하지 않아요. 모아플랜은 자산 종류와 비중까지만 안내해요. 지금 설계도에서는 해외 지수형 ${r.overseas}만 원, 국내 지수형 ${r.domestic}만 원처럼 종류별 금액을 정해 두었으니, 상품은 수수료가 낮은 것을 직접 골라 매달 같은 날 나눠 사면 돼요.` };
+  if (/코인/.test(q)) {
+    if (/(빼|제외|없애|그만)/.test(q)) { const { v, p } = doProp({ change_type: "remove_asset", target: "코인" }); return { text: propText(v, "코인을 뺀 설계도"), proposal: p }; }
+    const { v, p } = doProp({ change_type: "add_asset", target: "코인" });
+    return { text: v.allowed ? `코인은 가격 변동이 주식보다 훨씬 커서 위험자산의 최대 ${t.coin}%까지만 담아요. ${propText(v, `위험자산의 ${t.coin}%를 코인으로 넣은 설계도`)}` : `${v.reason} 대신 해외 지수형 비중을 늘리는 건 지금 성향에서도 가능해요.`, proposal: p };
+  }
+  if (/(개별\s*주식|주식도|직접\s*주식|개별주)/.test(q)) {
+    if (/(빼|제외|없애)/.test(q)) { const { v, p } = doProp({ change_type: "remove_asset", target: "개별주식" }); return { text: propText(v, "개별 주식을 뺀 설계도"), proposal: p }; }
+    const { v, p } = doProp({ change_type: "add_asset", target: "개별주식", value: 20 });
+    return { text: v.allowed ? `개별 주식은 회사 하나의 사정으로 크게 흔들릴 수 있어서, 위험자산의 20%까지만 담고 나머지는 지수형으로 유지해요. ${propText(v, "위험자산의 20%를 개별 주식으로 넣은 설계도")}` : v.reason, proposal: p };
+  }
+  if (/해외/.test(q) && /(늘|많|높|올)/.test(q)) { const { v, p } = doProp({ change_type: "ratio", target: "해외·국내", value: 80 }); return { text: `위험자산 ${r.risky}만 원은 그대로 두고, 해외 : 국내를 80 : 20으로 바꿔 봤어요. 해외 비중이 커지면 환율 영향도 커져요. ${v.allowed ? v.reason + ". 아래 변경안을 보고 적용할지 정해 주세요." : v.reason}`, proposal: p }; }
+  if (/국내/.test(q) && /(늘|많|높|올)/.test(q)) { const { v, p } = doProp({ change_type: "ratio", target: "해외·국내", value: 40 }); return { text: `위험자산 ${r.risky}만 원은 그대로, 해외 : 국내를 40 : 60으로 바꿔 봤어요. ${v.allowed ? v.reason + "." : v.reason}`, proposal: p }; }
+  if (/(위험|공격|투자).*(늘|높|올)|더\s*공격/.test(q)) { const { v, p } = doProp({ change_type: "ratio", target: "안전·위험", value: Math.min(100, r.riskPct + 20) }); return { text: v.allowed ? propText(v, "위험자산 비중을 올린 설계도") : `${v.reason}`, proposal: p }; }
+  if (/(안전).*(늘|높)|(위험).*(줄|낮)|덜\s*위험/.test(q)) { const { v, p } = doProp({ change_type: "ratio", target: "안전·위험", value: Math.max(0, r.riskPct - 20) }); return { text: propText(v, `위험자산을 ${Math.max(0, r.riskPct - 20)}%로 낮춘 설계도`), proposal: p }; }
+  const mm = q.match(/(\d+)\s*만/);
+  if (/장기/.test(q) && mm) { const { v, p } = doProp({ change_type: "long_term_amount", target: "장기", value: Number(mm[1]) }); return { text: propText(v, `장기 투자 월 ${mm[1]}만 원`), proposal: p }; }
+  if (/(맞추|이탈|틀어|비중이.*(많|적))/.test(q)) return { text: `실제 비중이 설계에서 벌어지면 새로 넣는 돈으로 맞추는 게 가장 간단해요. 위험자산이 많아졌다면 다음 달 장기 투자 ${r.L}만 원을 안전자산 쪽에 먼저 넣고, 적어졌다면 위험자산 쪽에 먼저 넣어요. 설계 비중은 안전 ${100 - r.riskPct}% · 위험 ${r.riskPct}%예요.` };
+  const topics = [[/역할|자산\s*설계|저축.*투자|투자.*저축/, "roles"], [/50.?30|예산|지출/, "budget"], [/기한|언제\s*쓸/, "goaltime"], [/성향/, "riskprofile"], [/순서|자동이체|먼저\s*떼/, "order"], [/점검|리밸런/, "rebalance"], [/ETF|지수/i, "overseas", "ETF는 주식처럼 거래소에서 사고파는 지수 펀드예요. 하나만 사도 여러 기업에 나눠 담는 효과가 있어요."], [/적립|나눠\s*사/, "dca"], [/분산|나눠\s*담/, "diversify"], [/예금|적금|안전자산/, "savings"], [/채권/, "bond"], [/환율/, "overseas"], [/수수료|레버리지|인버스/, "cost"]];
+  for (const [re, k, pre] of topics) if (re.test(q)) { const c = CARDS[k]; return { text: `${pre ? pre + " " : ""}${c.trend} ${c.tag === "자산 설계" ? "흔한 실수는 이거예요. " : "다만 "}${c.risk} 내 설계도에서는 ${cardRole(k, r)}` }; }
+  if (/(왜|이유|설명|어떻게 나눴)/.test(q)) { const e = bp.ai || ruleExplain(r); return { text: `${e.summary} ${e.diagnosis}` }; }
+  if (/(비상금)/.test(q)) return { text: `비상금은 갑자기 일이 끊기거나 큰 지출이 생겨도 투자금을 깨지 않게 해 주는 돈이에요. ${r.k}개월 생활비인 ${r.E}만 원을 기준으로 하고, ${r.emergencyMet ? "지금 예적금으로 이미 채워져 있어요." : `매달 ${r.emergMonthly}만 원씩 채우고 있어요.`}` };
+  return { text: `설계도와 자산 종류에 대한 질문에 답할 수 있어요. 예를 들어 "해외 비중을 늘리고 싶어", "장기 투자를 50만 원으로 바꾸고 싶어", "적립식이 뭐예요?"처럼 물어봐 주세요. 지금 설계도는 월 ${r.S}만 원 중 장기 투자 ${r.L}만 원(예적금 ${rowsOf(r).safe} · 채권형 ${rowsOf(r).bond} · 지수형 ${r.overseas + r.domestic})이에요.` };
+}
+function mkProposal(req, v, r) { return { req, allowed: v.allowed, reason: v.reason, before: rowsOf(r), after: v.allowed ? rowsOf(v.after) : null, afterOpts: v.allowed ? v.after.opts : null }; }
+
+async function askAI(q) {
+  const u = me(), bp = activeBp(u);
+  q = (q || "").trim(); if (!q || ui.chatBusy) return;
+  u.messages = u.messages || [];
+  if (points() < RULES.points.ask) { u.messages.push({ role: "user", text: q }, { role: "notice", text: `포인트가 부족해요. 체크인을 하면 ${RULES.points.checkin}포인트를 받아요. 설계도와 공부 카드는 포인트 없이 볼 수 있어요.` }); save(); render(); return; }
+  u.messages.push({ role: "user", text: q, at: now().getTime() });
+  addPoints(-RULES.points.ask, "질문"); log("ai_asked", { len: q.length });
+  ui.chatBusy = true; F.ask = ""; save(); render();
+  let reply = null;
+  const sample = await withTimeout(getSample(), 3000).catch(() => null);
+  if (sample) {
+    const r = bp.result, input = inputFor(u, r.opts);
+    let prop = null;
+    const ctrl = new AbortController();
+    try {
+      const hist = u.messages.slice(-7, -1).filter(m => m.role !== "notice").map(m => (m.role === "user" ? "사용자: " : "코치: ") + m.text).join("\n");
+      const t = RULES.types[r.typeIndex];
+      const prompt = `너는 '모아플랜'의 자산 설계 코치야. 투자 지식이 없는 20~30대에게 해요체로 3~5문장, 마크다운 없이 쉽게 답해.
+규칙:
+1. 아래 [설계도]와 도구 결과의 숫자만 사용해. 금액·비중을 직접 계산하거나 바꾸지 마.
+2. 사용자가 비중·자산 종류·장기 투자 금액을 바꾸고 싶어 하면 반드시 adjust_blueprint 도구를 한 번 호출하고, 결과(allowed, reason)를 설명해. 허용되면 "아래 변경안에서 적용하기를 누르면 바뀌어요"라고 안내하고, 거절되면 이유와 허용 범위의 대안을 말하고, 상한을 높이고 싶으면 변경안 아래 「투자 성향 바꾸기」 버튼으로 성향을 직접 고를 수 있다고 안내해. 성향 검사를 다시 하라고 하지 마.
+3. 자산 종류 수준까지만 말해. 금융상품·ETF 이름·종목·코인 이름, 매수·매도 시점, 수익 보장처럼 들리는 표현은 쓰지 마. 요청받으면 정중히 거절하고 자산 종류로 안내해.
+4. 과거 수치는 [공부 카드]에 있는 것만 출처와 함께 말해.
+5. 재무와 관계없는 질문에는 답하지 말고 설계도 관련 질문을 권해.
+[사용자] 성향 ${t.name}(위험자산 상한 ${t.risk}%, 코인 ${t.coin ? "위험자산의 " + t.coin + "%까지" : "제외"}), 관심 자산 ${(u.risk.interests || []).join(", ") || "없음"}
+[설계도] ${JSON.stringify(bpSummaryForAI(r))}
+[공부 카드] ${CARD_FACTS}
+[이전 대화]
+${hist || "(없음)"}
+[질문] ${q}`;
+      const res = await withTimeout(sample(prompt, { signal: ctrl.signal, cache: false, tools: [{
+        name: "adjust_blueprint",
+        description: "설계도 조정안을 규칙 엔진으로 계산하고 성향 상한을 검사한다. change_type: ratio(비율 변경) | add_asset(자산 추가) | remove_asset(자산 빼기) | long_term_amount(장기 투자 월 금액). target: '해외·국내'(value=해외 비율 %), '안전·위험'(value=위험자산 비율 %), '개별주식'(value=위험자산 중 %, 최대 20), '코인'(value=위험자산 중 %, 최대 10), '장기'(value=만 원).",
+        inputSchema: { type: "object", properties: { change_type: { type: "string", enum: ["ratio", "add_asset", "remove_asset", "long_term_amount"] }, target: { type: "string" }, value: { type: "number" } }, required: ["change_type", "target"] },
+        execute: async (inp) => { const v = validateProposal(input, r, inp); prop = mkProposal(inp, v, r); return { allowed: v.allowed, reason: v.reason, before: prop.before, after: prop.after }; }
+      }] }), 35000, ctrl);
+      const text = (res.text || "").trim();
+      if (checkAnswer(text, r, prop && prop.after)) reply = { role: "ai", text, src: "claude", proposal: prop };
+      else { const l = localAnswer(u, bp, q); reply = { role: "ai", text: l.text + "\n\n(AI 답변이 검사를 통과하지 못해 기본 답변으로 대신했어요.)", src: "rule", proposal: l.proposal }; }
+      ui.aiMode = "claude";
+    } catch (e) {
+      addPoints(RULES.points.ask, "복구");
+      const l = localAnswer(u, bp, q);
+      reply = { role: "ai", text: l.text + `\n\n(AI 응답이 ${e && e.code === "rate_limited" ? "잠시 제한돼" : "늦어"} 기본 답변으로 대신했어요. 포인트는 돌려드렸어요.)`, src: "rule", proposal: l.proposal };
+    }
+  } else {
+    ui.aiMode = "rule";
+    await new Promise(res => setTimeout(res, 500));
+    const l = localAnswer(u, bp, q);
+    reply = { role: "ai", text: l.text, src: "rule", proposal: l.proposal };
+  }
+  reply.at = now().getTime();
+  u.messages.push(reply);
+  ui.chatBusy = false; save();
+  if (ui.screen === "ai") render();
+}
+
+// ===== 3-11 설정 =====
+function scrSettings() {
+  const u = me(), bp = activeBp(u);
+  return `<div class="head-row"><div><div class="eyebrow">SETTINGS</div><h1 class="hero">설정</h1></div></div>
+  <div class="grid g2"><div class="stack">
+    <div class="card"><div class="row"><div class="avatar" style="width:48px;height:48px;font-size:18px">${esc(nick().slice(0, 1))}</div><div><b>${esc(nick())}</b><div class="small muted">${esc(u.email)}</div></div></div>
+      <div class="kv mt12"><span>투자 성향</span><b>${u.risk ? RULES.types[u.risk.typeIndex].name + (u.risk.chosen ? " · 직접 선택" : " · " + u.risk.score + "점") : "-"}</b></div>
+      <div class="kv"><span>목표</span><b>${u.goal ? (u.goal.none ? "장기 자산만" : `${esc(u.goal.name)} ${u.goal.amount.toLocaleString()}만 원 · ${monthLabel(u.goal.deadline)}`) : "-"}</b></div>
+      <div class="kv"><span>설계도</span><b>${bp ? "v" + bp.version : "없음"}</b></div></div>
+    <div class="card" style="padding:8px 20px">
+      <button class="listbtn" data-act="editFinance">재무 정보 수정<span class="sp"></span>${I.chev}</button>
+      <button class="listbtn" data-act="pickRisk">투자 성향 바꾸기<span class="sp"></span><span class="xs mute">${u.risk ? RULES.types[u.risk.typeIndex].name : ""}</span>${I.chev}</button>
+      <button class="listbtn" data-act="editGoal">목표 바꾸기<span class="sp"></span>${I.chev}</button>
+      <button class="listbtn" data-act="go" data-v="versions">설계도 버전 기록<span class="sp"></span><span class="xs mute">${u.blueprints.filter(b => b.version).length}개</span>${I.chev}</button>
+      <button class="listbtn" data-act="go" data-v="pointsLog">포인트 내역<span class="sp"></span><span class="xs mute">${points()}P</span>${I.chev}</button>
+      <div class="listbtn">사용 기록 수집 동의 <span class="xs mute">(선택)</span><span class="sp"></span><button class="toggle ${u.consent.analytics ? "on" : ""}" data-act="toggleConsent" aria-label="사용 기록 수집 동의"></button></div>
+      <button class="listbtn" data-act="feedback">의견 보내기<span class="sp"></span>${I.chev}</button>
+      <button class="listbtn" data-act="logout">로그아웃<span class="sp"></span>${I.chev}</button>
+      <button class="listbtn" style="color:var(--warn)" data-act="deleteAsk">내 데이터 모두 삭제<span class="sp"></span>${I.chev}</button></div>
+  </div><div class="stack">
+    <div class="card" style="border:1.5px dashed var(--sky)"><div class="eyebrow">PROTOTYPE TOOLS</div><h3>테스트 도구</h3><div class="small muted mt8">시연과 고객 테스트용이에요. 실제 서비스에는 없어요.</div>
+      <div class="kv mt12"><span>앱 안의 오늘</span><b>${dateStr(now().getTime())}</b></div>
+      <div class="row wrap mt12"><button class="btn soft sm" data-act="timeTravel" data-v="31">한 달 지나가기</button><button class="btn ghost sm" data-act="timeTravel" data-v="0">오늘로 돌아가기</button></div>
+      <div class="kv mt12"><span>AI 연결</span><b>${ui.aiMode === "claude" ? CFG.model : ui.aiMode === "rule" ? "규칙 기반 (미연결)" : "확인 중"}</b></div>
+      <div class="kv"><span>데이터 저장</span><b>${DB.session && DB.session.demo ? "데모 (이 브라우저에만)" : sb ? "Supabase (내 계정)" : "이 브라우저"}</b></div>
+      <button class="btn ghost sm mt12" data-act="go" data-v="eventsLog">사용 기록·설문 보기 (RQ-13)</button></div>
+    <div class="card"><h3>개인정보</h3><p class="small muted mt8">이메일, 재무 프로필, 자산 종류별 합계, 성향, 목표만 저장해요. 주민번호·계좌번호·카드번호·보유 종목명은 받지 않아요. 테스트가 끝나면 30일 안에 삭제하고, 이벤트는 익명으로만 남겨요.</p></div>
+  </div></div>`;
+}
+function scrVersions() {
+  const u = me();
+  const list = u.blueprints.filter(b => b.version).sort((a, b) => b.version - a.version);
+  return `<button class="link sub" data-act="tab" data-v="settings" style="margin-bottom:14px">${I.back} 설정</button><h1 class="hero">설계도 버전 기록</h1><div class="lead">재계산해도 이전 버전은 보관해요. 각 버전은 계산에 쓴 입력값과 기준값 버전을 함께 저장해요.</div>
+  <div class="card mt20">${list.map(b => { const r = b.result; return `<div class="kv" style="align-items:center"><span><b>v${b.version}</b> <span class="pill ${b.status === "active" ? "blue" : ""}" style="margin-left:6px">${b.status === "active" ? "사용 중" : "보관"}</span><div class="xs mute mt8">${dateStr(b.createdAt)} · ${{ engine: "첫 설계도", adjust: "AI 조정", recompute: "정보 수정", checkin: "체크인 조정", risk: "성향 변경" }[b.source] || b.source} · 기준값 ${b.rulesVersion}</div></span><span class="small num" style="text-align:right">${r.goal ? `목표 ${r.goal.monthly} · ` : ""}장기 ${r.L}<br><span class="xs mute">예적금 ${rowsOf(r).safe} · 채권형 ${rowsOf(r).bond} · 해외 지수형 ${r.overseas} · 국내 지수형 ${r.domestic}${r.stock ? " · 주식 " + r.stock : ""}${r.coin ? " · 코인 " + r.coin : ""}</span></span></div>`; }).join("") || `<div class="muted small">아직 없어요.</div>`}</div>`;
+}
+function scrPointsLog() {
+  const u = me();
+  return `<button class="link sub" data-act="tab" data-v="settings" style="margin-bottom:14px">${I.back} 설정</button><h1 class="hero">포인트 내역 <em>${points()}P</em></h1><div class="lead">구매 +20 · 체크인 +2 · 질문 −1 · 조정 적용 −3 · AI 실패 시 자동 복구</div>
+  <div class="card mt20">${[...u.points].reverse().map(p => `<div class="kv"><span>${esc(p.reason)}<div class="xs mute">${dateStr(p.at)}</div></span><b style="color:${p.delta > 0 ? "var(--blue)" : "var(--warn)"}">${p.delta > 0 ? "+" : ""}${p.delta}P</b></div>`).join("") || `<div class="muted small">아직 없어요.</div>`}
+  <button class="btn soft sm mt16" data-act="charge">충전하기</button></div>`;
+}
+function eventsCsv(u) { return "time,name,props\n" + u.events.map(e => `${new Date(e.t).toISOString()},${e.name},"${JSON.stringify(e.props).replace(/"/g, '""')}"`).join("\n"); }
+function scrEvents() {
+  const u = me(); u.surveys = u.surveys || {};
+  const sv = Object.entries(u.surveys).filter(([, s]) => s.done);
+  return `<button class="link sub" data-act="tab" data-v="settings" style="margin-bottom:14px">${I.back} 설정</button><h1 class="hero">사용 기록 <em>${u.events.length}건</em></h1><div class="lead">${u.consent.analytics ? "동의한 사용 기록만 쌓여요. 고객 검증 퍼널: 방문 → 진단 → 가입 → 미리보기 → 결제 클릭 → 재방문" : "사용 기록 수집에 동의하지 않아 기록하지 않아요."}</div>
+  <div class="row mt16"><button class="btn soft sm" data-act="copyCsv">CSV 복사</button></div>
+  ${sv.length ? `<div class="card mt16"><h3>설문 응답</h3>${sv.map(([v, s]) => `<div class="kv"><span>${v}</span><b>이해도 ${s.a.understand} · 신뢰도 ${s.a.trust} · 가치 ${s.a.value}</b></div>`).join("")}</div>` : ""}
+  <div class="card mt16" style="overflow:auto"><table class="log"><tr><th>시각</th><th>이벤트</th><th>내용</th></tr>${[...u.events].reverse().slice(0, 200).map(e => `<tr><td>${new Date(e.t).toLocaleString("ko-KR")}</td><td><b>${e.name}</b></td><td class="mute">${esc(JSON.stringify(e.props))}</td></tr>`).join("")}</table></div>`;
+}
+
+// ===== 렌더 =====
+function render() {
+  let s = ui.screen;
+  const pub = ["landing", "login", "signup"];
+  if (!me() && !pub.includes(s)) { ui.screen = s = "landing"; }
+  const entry = { landing: scrLanding, login: scrLogin, signup: scrSignup, finance1: scrFinance1, finance2: scrFinance2, risk: scrRisk, riskResult: scrRiskResult, goal: scrGoal, preview: scrPreview };
+  const app = { home: scrHome, blueprint: scrBlueprint, card: scrCard, future: scrFuture, ai: scrAI, settings: scrSettings, checkin: scrCheckin, checkinResult: scrCheckinResult, versions: scrVersions, pointsLog: scrPointsLog, eventsLog: scrEvents };
+  const html = entry[s] ? entry[s]() : shellApp(app[s]());
+  document.getElementById("app").innerHTML = html;
+  renderModal();
+  if (s === "ai") { const m = document.getElementById("msgs"); if (m) m.scrollTop = m.scrollHeight; }
+}
+function ija(w) { const c = w.charCodeAt(w.length - 1); return w + ((c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28) ? "이" : "가"); }
+
+function openScreen(screen, fill = {}, extra = {}) {
+  for (const k in F) delete F[k];
+  Object.assign(F, fill); ui.err = {}; ui.confirm = {}; Object.assign(ui, extra);
+  ui.screen = screen; render(); window.scrollTo(0, 0);
+  if (!navFromHash) { try { if (location.hash !== "#m-" + screen) location.hash = "m-" + screen; } catch (e) { } }
+}
+let navFromHash = false;
+window.addEventListener("hashchange", () => {
+  const s = (location.hash || "").replace(/^#m-/, "");
+  if (!s || s === ui.screen || location.hash.indexOf("#m-") !== 0) return;
+  closeModal(); navFromHash = true;
+  try { if (s === "risk" && ui.screen === "riskResult") { ui.screen = "risk"; ui.quizIdx = 4; render(); } else navTo(s); } finally { navFromHash = false; }
+});
+function openFinance1(edit) {
+  const u = me(), p = u.profile, d = DB.lastDiag;
+  let fill = {};
+  if (p) fill = { income: p.income, incomeType: p.incomeType, fixed: p.fixed, living: p.living, debt: p.debt };
+  else if (d) { const f = Math.round(d.spend * 35 / 60); fill = { income: d.income, incomeType: "employee", fixed: f, living: d.spend - f, debt: 0 }; }
+  openScreen("finance1", fill, { edit });
+}
+function openFinance2() {
+  const u = me(), a = u.assets, d = DB.lastDiag;
+  const fill = { sel: [] };
+  if (a) { for (const [k] of ASSET_KINDS) if (a[k] > 0) { fill.sel.push(k); fill["a_" + k] = a[k]; } }
+  else if (d && d.saved) { fill.sel = ["savings"]; fill.a_savings = d.saved; }
+  if (!fill.sel.length) fill.sel = ["savings"];
+  openScreen("finance2", fill, { edit: ui.edit });
+}
+function startQuiz(edit) { const u = me(); openScreen("risk", { interests: (u.risk && u.risk.interests) || [] }, { quizIdx: 0, quiz: u.risk ? [...u.risk.answers] : [], edit }); }
+function openRiskResult() { const u = me(); if (!u.risk) return startQuiz(false); openScreen("riskResult", { interests: u.risk.interests || [] }, { quiz: [...u.risk.answers], quizIdx: 4, edit: false }); }
+// 화면 이동 공통 (단계 버튼·뒤로가기·브라우저 뒤로가기)
+function navTo(s) {
+  const u = me();
+  if (!u) return openScreen(["login", "signup"].includes(s) ? s : "landing");
+  if (s === "finance1") return openFinance1(ui.edit);
+  if (s === "finance2") return u.profile ? openFinance2() : openFinance1(false);
+  if (s === "risk") return startQuiz(ui.edit);
+  if (s === "riskResult") return openRiskResult();
+  if (s === "goal") return u.risk ? openGoal() : resume();
+  if (s === "preview") return draftBp(u) ? openScreen("preview") : resume();
+  if (s === "card" && !ui.cardKey) return openScreen("blueprint");
+  if (s === "checkinResult") return openScreen("checkinResult", {}, { optSel: null });
+  if (["landing", "login", "signup"].includes(s)) return activeBp(u) ? openScreen("home") : resume();
+  if (APP_SCREENS.includes(s)) return openScreen(s);
+  resume();
+}
+function openGoal() {
+  const g = me().goal;
+  const fill = g && !g.none ? { goalType: g.type, goalName: g.name, goalAmount: g.amount, deadline: g.deadline } : { goalType: "wedding", deadline: addMonths(monthKey(), 36) };
+  openScreen("goal", fill, { goalAlt: null });
+}
+function resume() {
+  const u = me(); ui.edit = false;
+  if (activeBp(u)) return openScreen("home");
+  if (!u.profile) return openFinance1(false);
+  if (!u.assets) return openFinance2();
+  if (!u.risk) return startQuiz(false);
+  if (!u.goal) return openGoal();
+  return openScreen("preview");
+}
+async function hashPw(pw) {
+  try { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("moa:" + pw)); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join(""); }
+  catch (e) { let h = 0; for (const c of "moa:" + pw) h = (h * 31 + c.charCodeAt(0)) | 0; return "f" + h; }
+}
+function newUser(email, nickName, pwHash, consent, provider) {
+  return { email, nick: nickName, pw: pwHash, provider, consent, createdAt: now().getTime(), profile: null, assets: null, risk: null, goal: null, blueprints: [], purchases: [], points: [], checkins: [], messages: [], events: [], surveys: {}, cardsRead: [], seen: {}, feedback: [] };
+}
+function startSession(email) {
+  DB.session = { email, last: Date.now() };
+  const u = me();
+  if (u.consent.analytics && DB.anon.length) { u.events.push(...DB.anon); DB.anon = []; }
+  save();
+}
+function riskPickerHtml() {
+  const u = me(), cur = u.risk.typeIndex;
+  return `<h3>투자 성향 바꾸기</h3><p class="small muted mt8">원하는 성향을 직접 골라요. 성향에 따라 장기 투자금 중 위험자산 상한이 정해지고, 설계도를 새 버전으로 다시 계산해요.</p>
+  <div class="opts" style="gap:8px">${RULES.types.map((t, i) => `<button class="opt-btn ${ui.riskSel === i ? "on" : ""}" style="flex-direction:column;align-items:flex-start;padding:14px 16px" data-act="riskSel" data-v="${i}">
+    <span class="between" style="width:100%"><span>${t.name}${i === cur ? ' <span class="pill" style="padding:2px 8px;font-size:11px">지금</span>' : ""}</span><span class="xs" style="font-weight:700">위험 ${t.risk}%${t.coin ? " · 코인 " + t.coin + "%" : ""}</span></span>
+    <span class="xs mute" style="font-weight:500;margin-top:4px">${t.desc}</span></button>`).join("")}</div>
+  ${ui.riskSel > cur ? `<div class="warnbox" style="font-size:12.5px">위험자산이 늘면 수익 기회도 커지지만, 손실이 날 때 폭도 커져요. 손실을 견딜 수 있는 만큼만 골라 주세요.</div>` : ""}
+  <div class="xs mute mt12">급한 돈(비상금·3년 안 목표)은 어떤 성향이든 원금을 지켜요.</div>
+  <button class="btn primary full mt16" data-act="setRisk" ${ui.riskSel === cur ? "disabled" : ""}>${RULES.types[ui.riskSel].name}으로 바꾸기</button><button class="btn ghost full mt8" data-act="close">취소</button>`;
+}
+function recomputeModal(what) {
+  if (!activeBp()) { toast("저장했어요."); return openScreen("settings"); }
+  modal(`<h3>설계도를 다시 계산할까요?</h3><p class="small muted mt8">${ija(what)} 바뀌었어요. 새 버전으로 계산하고 지금 설계도는 보관해 둬요.</p><button class="btn primary full mt20" data-act="doRecompute">다시 계산하기</button><button class="btn ghost full mt8" data-act="closeTo" data-v="settings">나중에</button>`);
+}
+function makeDemo() {
+  const email = "jimin@demo.moaplan";
+  const u = newUser(email, "지민", "demo", { t1: 1, t2: 1, t3: 1, analytics: true, notify: true }, "demo");
+  DB.users[email] = u; startSession(email);
+  u.profile = { income: 280, incomeType: "employee", fixed: 95, living: 70, debt: 0 };
+  u.assets = { savings: 800, domStock: 0, ovsStock: 0, etf: 0, coin: 0, etc: 0 };
+  const rr = classifyRisk([15, 10, 15, 15, 5]);
+  u.risk = { answers: [15, 10, 15, 15, 5], score: rr.score, typeIndex: rr.typeIndex, interests: ["해외 주식", "ETF"] };
+  u.goal = { type: "wedding", name: "결혼 자금", amount: 3000, deadline: addMonths(monthKey(), 36) };
+  const bp = makeBp(u, {}, "engine", "draft"); activate(u, bp);
+  u.purchases.push({ status: "completed", price: 1000, is_mock: true, at: now().getTime() });
+  addPoints(RULES.points.purchase, "설계도 구매");
+  log("demo_started"); save();
+}
+
+// ===== 액션 =====
+const ACT = {
+  goLanding() { if (me() && activeBp()) openScreen("home"); else openScreen(me() ? ui.screen : "landing", me() ? F : {}); },
+  go(el) { const v = el.dataset.v; if (v === "finance1") return openFinance1(ui.edit); if (v === "goal") return openGoal(); if (v === "checkin") return openScreen("checkin"); if (v === "checkinResult") return openScreen("checkinResult", {}, { optSel: null }); openScreen(v); },
+  tab(el) { const v = el.dataset.v; if (v === "blueprint") ui.tab = "plan"; openScreen(v); },
+  setF(el) { collect(); F[el.dataset.k] = el.dataset.v; ui.goalAlt = null; render(); },
+  feedback() { modal(`<h3>의견 보내기</h3><p class="small muted mt8">불편한 점이나 바라는 점을 자유롭게 적어 주세요. 팀이 24시간 안에 확인해요.</p><textarea id="fb" rows="5" style="width:100%;margin-top:14px;border:1.5px solid var(--line);border-radius:14px;padding:12px;outline:0" placeholder="예: 설계도 숫자가 왜 이렇게 나왔는지 더 알고 싶어요"></textarea><button class="btn primary full mt12" data-act="feedbackSend">보내기</button><button class="btn ghost full mt8" data-act="close">닫기</button>`); },
+  feedbackSend() { const t = (document.getElementById("fb").value || "").trim(); if (!t) return toast("내용을 적어 주세요."); const u = me(); if (u) u.feedback.push({ t: now().getTime(), content: t, screen: ui.screen }); else (DB.anonFeedback = DB.anonFeedback || []).push({ t: Date.now(), content: t }); log("feedback_sent"); save(); closeModal(); toast("의견을 보냈어요. 고마워요!"); },
+  close() { closeModal(); },
+  closeTo(el) { closeModal(); openScreen(el.dataset.v); },
+  modalBg() { if (ui.modalKind === "pay") { ui.modalKind = null; return ACT.payCancel(); } closeModal(); },
+
+  // 랜딩
+  fillDiag() { Object.assign(F, { income: 280, spend: 165, saved: 800 }); render(); ACT.diagnose(); },
+  diagnose() {
+    collect(); ui.err = {};
+    if (!requirePos(["income"], false) | !requirePos(["spend", "saved"])) { ui.diag = null; return render(); }
+    ui.diag = diagnose(F.income, F.spend, F.saved);
+    DB.lastDiag = { income: F.income, spend: F.spend, saved: F.saved }; save();
+    log("free_diag_used", { S: ui.diag.S, spendFirst: ui.diag.spendFirst }); render();
+  },
+  startSignup() { openScreen("signup", {}, { kakao: false }); },
+  demo() { makeDemo(); ui.tab = "plan"; openScreen("blueprint"); toast("데모 계정(지민)으로 설계도를 열었어요."); },
+
+  // 인증
+  allTerms(el) { collect(); TERMS.forEach(t => F[t[0]] = el.checked); render(); },
+  kakao() { openScreen("signup", {}, { kakao: true }); },
+  async signup() {
+    collect(); ui.err = {};
+    const k = ui.kakao;
+    if (!F.nick || !String(F.nick).trim()) ui.err.nick = "닉네임을 입력해 주세요.";
+    if (!k) {
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(F.email || "")) ui.err.email = "이메일 형식을 확인해 주세요.";
+      else if (DB.users[F.email.toLowerCase()]) ui.err.email = "이미 가입한 이메일이에요. 로그인해 주세요.";
+      if (!F.pw || F.pw.length < 8) ui.err.pw = "비밀번호는 8자 이상이에요.";
+    }
+    if (!F.t1 || !F.t2 || !F.t3) ui.err.terms = "필수 약관 3개에 동의해야 가입할 수 있어요.";
+    if (Object.keys(ui.err).length) return render();
+    const email = k ? `kakao_${Math.random().toString(36).slice(2, 8)}@kakao.test` : F.email.toLowerCase();
+    DB.users[email] = newUser(email, String(F.nick).trim(), k ? null : await hashPw(F.pw), { t1: 1, t2: 1, t3: 1, analytics: !!F.t4, notify: !!F.t5 }, k ? "kakao" : "email");
+    startSession(email); log("signup", { provider: k ? "kakao" : "email" });
+    openFinance1(false);
+  },
+  async login() {
+    collect(); ui.err = {};
+    const email = (F.email || "").toLowerCase();
+    DB.locks = DB.locks || {};
+    const lk = DB.locks[email] || { fails: 0, until: 0 };
+    if (lk.until > Date.now()) { ui.lockUntil = lk.until; return render(); }
+    const u = DB.users[email];
+    if (!u || !u.pw || u.pw !== await hashPw(F.pw || "")) {
+      lk.fails++; if (lk.fails >= 5) { lk.until = Date.now() + 10 * 60000; lk.fails = 0; ui.lockUntil = lk.until; }
+      DB.locks[email] = lk; save();
+      ui.err.login = "이메일 또는 비밀번호가 맞지 않습니다."; return render();
+    }
+    DB.locks[email] = { fails: 0, until: 0 };
+    startSession(email); log("return_visit"); resume();
+  },
+  resetPw() { toast("테스트 기간에는 팀 메신저로 재설정을 도와드려요."); },
+  logout() { DB.session = null; save(); closeModal(); for (const k in F) delete F[k]; ui.diag = null; openScreen("landing"); toast("로그아웃했어요."); },
+
+  // 재무 정보
+  guessSpend() { collect(); if (!(F.income > 0)) { ui.err = { income: "세후 월 소득을 먼저 넣어 주세요." }; return render(); } F.fixed = Math.round(F.income * 0.35); F.living = Math.round(F.income * 0.25); F.debt = F.debt === "" || F.debt == null ? 0 : F.debt; render(); },
+  fillFin1() { Object.assign(F, { income: 280, incomeType: "employee", fixed: 95, living: 70, debt: 0 }); ui.err = {}; render(); },
+  fin1Next() {
+    collect(); ui.err = {};
+    if (F.debt === "" || F.debt == null) F.debt = 0;
+    const ok = requirePos(["income"], false) & requirePos(["fixed", "living", "debt"]);
+    if (!ok) return render();
+    if (F.fixed + F.living + F.debt > F.income && !ui.confirm.fin1) { ui.confirm.fin1 = `지출과 대출 상환(${F.fixed + F.living + F.debt}만 원)이 소득(${F.income}만 원)보다 커요. 다시 확인해 주세요.`; return render(); }
+    me().profile = { income: F.income, incomeType: F.incomeType || "employee", fixed: F.fixed, living: F.living, debt: F.debt }; save();
+    openFinance2();
+  },
+  toggleAsset(el) { collect(); const k = el.dataset.v; F.sel = F.sel || []; F.sel = F.sel.includes(k) ? F.sel.filter(x => x !== k) : [...F.sel, k]; render(); },
+  fin2Next() {
+    collect(); ui.err = {};
+    const keys = (F.sel || []).map(k => "a_" + k);
+    if (!requirePos(keys)) return render();
+    me().assets = assetsFromForm(); log("profile_done", { total: Object.values(me().assets).reduce((s, v) => s + v, 0) }); save();
+    if (ui.edit) return recomputeModal("재무 정보");
+    if (me().risk) return openRiskResult();
+    startQuiz(false);
+  },
+
+  // 성향
+  quizAns(el) { ui.quiz[ui.quizIdx] = Number(el.dataset.v); if (ui.quizIdx < 4) { ui.quizIdx++; render(); } else { ui.screen = "riskResult"; render(); window.scrollTo(0, 0); try { location.hash = "m-riskResult"; } catch (e) { } } },
+  nav(el) { navTo(el.dataset.v); },
+  quizEdit() { ui.quizIdx = 4; ui.screen = "risk"; render(); window.scrollTo(0, 0); },
+  quizBack() { if (ui.quizIdx > 0) ui.quizIdx--; render(); },
+  toggleInterest(el) { const v = el.dataset.v; F.interests = F.interests || []; F.interests = F.interests.includes(v) ? F.interests.filter(x => x !== v) : [...F.interests, v]; render(); },
+  riskDone() {
+    const r = classifyRisk(ui.quiz), u = me(), prev = u.risk && u.risk.typeIndex;
+    u.risk = { answers: [...ui.quiz], score: r.score, typeIndex: r.typeIndex, interests: F.interests || [] };
+    log("risk_done", { type: r.type.name, score: r.score }); save();
+    if (ui.edit) { if (prev === r.typeIndex) { toast(`다시 진단해도 ${r.type.name}이에요.`); return openScreen("settings"); } return recomputeModal("투자 성향"); }
+    openGoal();
+  },
+  retest() { ACT.pickRisk({ dataset: {} }); },
+  pickRisk(el) {
+    const u = me(); if (!u.risk) return startQuiz(false);
+    ui.riskCtx = el.dataset.v != null && el.dataset.v !== "" ? Number(el.dataset.v) : null;
+    ui.riskSel = u.risk.typeIndex;
+    modal(riskPickerHtml());
+  },
+  riskSel(el) { ui.riskSel = Number(el.dataset.v); modal(riskPickerHtml()); },
+  setRisk() {
+    const u = me(), idx = ui.riskSel, from = u.risk.typeIndex, t = RULES.types[idx];
+    if (idx === from) { closeModal(); return toast(`지금과 같은 ${t.name}이에요.`); }
+    u.risk = Object.assign({}, u.risk, { typeIndex: idx, chosen: true, chosenAt: now().getTime() });
+    log("risk_changed", { from: RULES.types[from].name, to: t.name, ctx: ui.riskCtx != null ? "ai" : "settings" });
+    const nb = activeBp(u) ? recompute(u, "risk") : null;
+    save(); closeModal();
+    const mi = ui.riskCtx; ui.riskCtx = null;
+    if (nb && nb.result.status !== "ok") { toast("성향은 바꿨지만 설계도를 다시 계산할 수 없어요. 재무 정보를 확인해 주세요."); return render(); }
+    const head = `투자 성향을 ${t.name}(위험자산 상한 ${t.risk}%${t.coin ? ", 코인 위험자산의 " + t.coin + "%까지" : ", 코인 제외"})으로 바꿨어요.` + (nb ? ` 설계도를 v${nb.version}로 새로 계산했어요 (안전 ${nb.result.safe} · 위험 ${nb.result.risky}).` : "");
+    if (mi != null && u.messages && u.messages[mi] && u.messages[mi].proposal) {
+      const req = u.messages[mi].proposal.req, bp = activeBp(u);
+      const v = validateProposal(inputFor(u, bp.result.opts), bp.result, req);
+      u.messages.push({ role: "ai", src: "rule", text: head + " " + (v.allowed ? "아까 요청하신 변경도 다시 계산했어요. 아래 변경안을 보고 '적용하기'를 누르면 바뀌어요." : v.reason), proposal: mkProposal(req, v, bp.result), at: now().getTime() });
+      save(); return openScreen("ai");
+    }
+    toast(head); render();
+  },
+
+  editFinance() { openFinance1(true); },
+  editGoal() { ui.edit = true; openGoal(); },
+
+  // 목표
+  dlQuick(el) { collect(); F.deadline = addMonths(monthKey(), Number(el.dataset.v) * 12); delete F.dlYear; delete F.dlMonth; ui.goalAlt = null; render(); },
+  goalAlt(el) { const a = ui.goalAlt; if (el.dataset.v === "extend") F.deadline = addMonths(monthKey(), a.extendMonths); else F.goalAmount = a.reduceAmount; delete F.dlYear; delete F.dlMonth; ui.goalAlt = null; render(); toast("값을 바꿨어요. 설계도 보기를 눌러 주세요."); },
+  goalNext() {
+    collect(); ui.err = {};
+    const gt = F.goalType || "wedding";
+    if (!requirePos(["goalAmount"], false)) return render();
+    if (!F.deadline || monthsBetween(monthKey(), F.deadline) <= 0) { ui.err.deadline = "기한은 다음 달 이후로 정해 주세요."; return render(); }
+    if (gt === "custom" && !(F.goalName || "").trim()) { ui.err.goalName = "목표 이름을 적어 주세요."; return render(); }
+    const name = gt === "wedding" ? "결혼 자금" : gt === "house" ? "전세·내 집" : String(F.goalName).trim();
+    const u = me(), old = u.goal;
+    u.goal = { type: gt, name, amount: F.goalAmount, deadline: F.deadline };
+    finishGoal(u, old);
+  },
+  goalNone() { const u = me(), old = u.goal; u.goal = { none: true }; finishGoal(u, old); },
+
+  // 미리보기·결제
+  buy() { const u = me(); u.purchases.push({ status: "clicked", price: RULES.price, is_mock: true, at: now().getTime() }); log("purchase_clicked"); save(); ui.modalKind = "pay"; modal(payModal()); },
+  payConfirm() {
+    const u = me(), d = draftBp(u);
+    const p = u.purchases[u.purchases.length - 1]; p.status = "completed"; p.at = now().getTime();
+    addPoints(RULES.points.purchase, "설계도 구매"); activate(u, d); save();
+    log("purchase_completed", { mock: true }); ui.modalKind = null; closeModal(); ui.tab = "plan"; openScreen("blueprint");
+    toast(`설계도가 열렸어요. AI 질문 ${RULES.points.purchase}포인트를 드렸어요.`);
+  },
+  payCancel() { ui.modalKind = null; modal(cancelModal("preview")); },
+  buyLater() { modal(cancelModal("home")); },
+  cancelReason(el) {
+    const u = me(); const p = [...u.purchases].reverse().find(x => x.status === "clicked");
+    if (p) { p.status = "cancelled"; p.cancel_reason = el.dataset.v; } else u.purchases.push({ status: "cancelled", cancel_reason: el.dataset.v, at: now().getTime(), price: RULES.price, is_mock: true });
+    log("purchase_cancelled", { reason: el.dataset.v }); save(); closeModal();
+    if (el.dataset.next === "home") openScreen("home"); else { render(); toast("입력한 정보는 그대로 남아 있어요. 언제든 다시 받을 수 있어요."); }
+  },
+  resume() { resume(); },
+
+  // 설계도
+  bpTab(el) { ui.tab = el.dataset.v; render(); },
+  checkOrder(el) { const bp = activeBp(); bp.checks[el.dataset.v] = !bp.checks[el.dataset.v]; save(); render(); },
+  openCard(el) { const k = el.dataset.v; const u = me(); u.cardsRead = u.cardsRead || []; if (!u.cardsRead.includes(k)) u.cardsRead.push(k); log("card_viewed", { card: k }); save(); openScreen("card", {}, { cardKey: k }); },
+  cardBack() { ui.tab = "study"; openScreen("blueprint"); },
+  askAbout(el) { const c = CARDS[el.dataset.v]; openScreen("ai", { ask: `${c.title}에 대해 더 알려 주세요. 내 설계도에서 왜 이 비중인가요?` }); },
+  surveyAns(el) { const u = me(), bp = activeBp(); const s = u.surveys["v" + bp.version] = u.surveys["v" + bp.version] || { a: {} }; s.a[el.dataset.k] = Number(el.dataset.v); save(); render(); },
+  surveySubmit() { const u = me(), bp = activeBp(); const s = u.surveys["v" + bp.version]; s.done = true; log("survey_submitted", s.a); save(); render(); toast("고마워요! 서비스를 고치는 데 쓸게요."); },
+  surveySkip() { const u = me(), bp = activeBp(); u.surveys["v" + bp.version] = Object.assign(u.surveys["v" + bp.version] || { a: {} }, { skip: true }); save(); render(); },
+
+  // 미래 자산
+  period(el) { ui.period = Number(el.dataset.v); render(); },
+  applySlider() {
+    const u = me(), bp = activeBp(u), r = bp.result;
+    const v = validateProposal(inputFor(u, r.opts), r, { change_type: "long_term_amount", target: "장기", value: ui.slider });
+    u.messages = u.messages || [];
+    u.messages.push({ role: "user", text: `장기 투자를 월 ${ui.slider}만 원으로 바꾸고 싶어요 (미래 자산 화면)`, at: now().getTime() });
+    u.messages.push({ role: "ai", src: "rule", text: v.allowed ? `장기 투자 월 ${ui.slider}만 원으로 다시 계산했어요. ${v.reason}. 아래 변경안을 보고 '적용하기'를 누르면 설계도가 바뀌어요.` : v.reason, proposal: mkProposal({ change_type: "long_term_amount", target: "장기", value: ui.slider }, v, r), at: now().getTime() });
+    save(); openScreen("ai");
+  },
+
+  // 홈·체크인
+  askDrift() { const d = dash(me()); openScreen("ai", { ask: `위험자산 비중이 설계보다 ${Math.abs(d.drift)}%p ${d.drift > 0 ? "많아요" : "적어요"}. 어떻게 맞출까요?` }); },
+  checkinSave() {
+    collect(); ui.err = {};
+    const u = me(), bp = activeBp(u), bs = buckets(bp.result);
+    const keys = bs.map(b => "c_" + b.key);
+    if (!requirePos(keys)) return render();
+    if (F.valuation !== "" && F.valuation != null && (isNaN(F.valuation) || F.valuation < 0)) { ui.err.valuation = "0 이상으로 입력하거나 비워 두세요."; return render(); }
+    const total = keys.reduce((s, k) => s + F[k], 0);
+    if (total > bp.result.S * 3 && !ui.confirm.checkin) { ui.confirm.checkin = `이번 달 합계 ${total}만 원이 여유자금(${bp.result.S}만 원)의 3배를 넘어요. 다시 확인해 주세요.`; return render(); }
+    const values = {}; bs.forEach(b => values[b.key] = F["c_" + b.key]);
+    const month = monthKey();
+    const ex = u.checkins.find(c => c.month === month);
+    const rec = { month, values, plan: planForMonth(u, bp).plan, valuation: F.valuation === "" ? "" : Number(F.valuation), big: F.big || "", note: F.note || "", at: now().getTime(), bp: bp.version };
+    if (ex) Object.assign(ex, rec); else { u.checkins.push(rec); addPoints(RULES.points.checkin, "체크인"); }
+    log("checkin_done", { month, total }); save();
+    openScreen("checkinResult", {}, { optSel: null });
+  },
+  optSel(el) { ui.optSel = Number(el.dataset.v); render(); },
+  applyOpt() {
+    const u = me(), bp = activeBp(u), ch = checkinThisMonth(u), r = bp.result;
+    const st = { monthsLeft: u.goal && !u.goal.none ? monthsBetween(ch.month, u.goal.deadline) - 1 : 0, existing: r.A, depositedAfter: goalDeposited(u) };
+    const plan = ch.plan || {};
+    const pseudo = Object.assign({}, r, { goal: r.goal ? Object.assign({}, r.goal, { monthly: plan.goal ?? r.goal.monthly }) : null, safeDeposit: plan.safe ?? (r.safeDeposit != null ? r.safeDeposit : r.safe), bond: plan.bond ?? (r.bond || 0), overseas: plan.overseas ?? r.overseas, domestic: plan.domestic ?? r.domestic, stock: plan.stock ?? r.stock, coin: plan.coin ?? r.coin, emergMonthly: plan.emergency ?? r.emergMonthly });
+    const o = adjustAfterCheckin(pseudo, ch.values, st).options[ui.optSel];
+    if (!o) return;
+    if (o.apply.goalMonthly) { const nb = recompute(u, "checkin", Object.assign({}, r.opts, { goalMonthly: o.apply.goalMonthly })); toast(nb.result.status === "ok" ? `설계도 v${nb.version}: ${r.goal.name} 월 ${nb.result.goal.monthly}만 원` : "조정안을 반영할 수 없어요."); }
+    else if (o.apply.nextMonth) { u.nextMonth = Object.assign({ month: addMonths(ch.month, 1) }, o.apply.nextMonth); toast(`${mLabel(addMonths(ch.month, 1))} 체크인에 반영할게요.`); }
+    else toast("이번 달은 그대로 둘게요.");
+    u.appliedOpt = ch.month; log("checkin_adjusted", { option: o.id }); save(); render();
+  },
+  askCheckin() { const ch = checkinThisMonth(me()); openScreen("ai", { ask: ch && ch.big && ch.big !== "없었어요" ? `이번 달 ${ch.big}로 계획보다 적게 넣었어요. 어떻게 하면 좋을까요?` : "이번 달 체크인 결과를 보고 다음 달에 뭘 하면 좋을까요?" }); },
+
+  // AI
+  suggest(el) { askAI(el.dataset.v); },
+  applyProp(el) {
+    const u = me(), m = u.messages[Number(el.dataset.v)], p = m.proposal, bp = activeBp(u);
+    if (points() < RULES.points.apply) { u.messages.push({ role: "notice", text: `조정 적용에는 ${RULES.points.apply}포인트가 필요해요. 체크인을 하면 ${RULES.points.checkin}포인트를 받아요.` }); log("points_empty"); save(); return render(); }
+    const v = validateProposal(inputFor(u, bp.result.opts), bp.result, p.req); // 적용 시 재검증
+    if (!v.allowed) { toast(v.reason); return; }
+    const nb = recompute(u, "adjust", v.after.opts);
+    addPoints(-RULES.points.apply, "조정 적용"); p.applied = true; p.version = nb.version;
+    log("proposal_applied", { req: p.req, version: nb.version }); save(); render(); toast(`설계도 v${nb.version}을 저장했어요.`);
+  },
+  dismissProp(el) { const m = me().messages[Number(el.dataset.v)]; m.proposal.dismissed = true; save(); render(); },
+  flag(el) { const m = me().messages[Number(el.dataset.v)]; m.flagged = true; log("ai_flagged", { text: m.text.slice(0, 60) }); save(); render(); toast("신고했어요. 팀이 확인할게요."); },
+  charge() { log("points_empty_charge_clicked"); toast("충전은 준비 중이에요. 테스트 기간에는 체크인으로 포인트를 받아요."); },
+
+  // 설정
+  toggleConsent() { const u = me(); u.consent.analytics = !u.consent.analytics; save(); render(); toast(u.consent.analytics ? "사용 기록 수집에 동의했어요." : "이제 사용 기록을 남기지 않아요."); },
+  doRecompute() {
+    closeModal(); const u = me();
+    const nb = recompute(u, "recompute");
+    if (nb.result.status === "ok") { ui.tab = "plan"; openScreen("blueprint"); toast(`설계도 v${nb.version}을 만들었어요. 이전 버전은 보관했어요.`); }
+    else if (nb.result.status === "spend_first") { openScreen("settings"); toast("생활비가 소득의 80%를 넘어 지출 진단이 먼저예요. 설계도는 그대로 둘게요."); }
+    else { openScreen("settings"); toast("목표를 기한 안에 채우기 어려워요. 목표를 바꿔 주세요."); }
+  },
+  deleteAsk() { modal(`<h3>정말 삭제할까요?</h3><p class="small muted mt8">계정, 재무 정보, 설계도, 체크인, 질문 기록이 모두 지워지고 되돌릴 수 없어요. 사용 기록은 이름 없이 익명으로만 남아요.</p><button class="btn full mt20" style="background:var(--warn);color:#fff" data-act="deleteDo">모두 삭제</button><button class="btn ghost full mt8" data-act="close">취소</button>`); },
+  deleteDo() {
+    const u = me(); DB.anon.push(...u.events.map(e => Object.assign({}, e, { props: {} })));
+    delete DB.users[u.email]; DB.session = null; save(); closeModal(); openScreen("landing"); toast("모든 데이터를 삭제했어요.");
+  },
+  timeTravel(el) { const v = Number(el.dataset.v); DB.dayOffset = v ? DB.dayOffset + v : 0; save(); render(); toast(`앱 안의 오늘: ${dateStr(now().getTime())}`); },
+  async copyCsv() { try { await navigator.clipboard.writeText(eventsCsv(me())); toast("CSV를 복사했어요."); } catch (e) { toast("복사가 막혀 있어요. 표를 직접 선택해 복사해 주세요."); } }
+};
+function finishGoal(u, old) {
+  const d = makeBp(u, activeBp(u) ? activeBp(u).result.opts : {}, activeBp(u) ? "recompute" : "engine", "draft");
+  if (d.result.status === "goal_infeasible") { u.goal = old; ui.goalAlt = d.result.alternatives; ui.goalS = d.result.S; save(); return render(); }
+  log("goal_set", { none: !!u.goal.none });
+  if (ui.edit && activeBp(u)) {
+    if (d.result.status !== "ok") { toast("지출 진단이 먼저 필요해요."); return openScreen("settings"); }
+    activate(u, d); save(); ui.tab = "plan"; ui.edit = false; openScreen("blueprint"); return toast(`목표를 바꿔 설계도 v${d.version}을 만들었어요.`);
+  }
+  u.blueprints = u.blueprints.filter(b => b.status !== "draft"); u.blueprints.push(d); save();
+  log("preview_viewed"); openScreen("preview");
+}
+
+// ===== 이벤트 바인딩 =====
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  if (el.dataset.act === "modalBg" && e.target !== el) return;
+  if (el.tagName === "BUTTON" || el.dataset.act) { if (el.type !== "checkbox") e.preventDefault(); }
+  const fn = ACT[el.dataset.act]; if (fn) fn(el);
+});
+document.addEventListener("submit", e => {
+  e.preventDefault();
+  if (e.target.dataset.form === "ask") { const v = document.getElementById("ask").value; askAI(v); }
+});
+document.addEventListener("input", e => {
+  const el = e.target;
+  if (el.dataset.live === "slider") {
+    ui.slider = Number(el.value);
+    const bp = activeBp();
+    document.getElementById("sl-val").textContent = ui.slider + "만 원";
+    document.getElementById("future-main").innerHTML = futureMain(me(), bp);
+    document.getElementById("sl-warn").innerHTML = sliderWarn(bp.result);
+    document.getElementById("sl-apply").disabled = ui.slider === bp.result.L;
+  } else if (el.dataset.live) {
+    collect();
+    if (ui.screen === "finance2") document.getElementById("asset-sum").innerHTML = assetSumHtml();
+  }
+});
+document.addEventListener("change", e => { if (e.target.dataset.dl) { collect(); ui.goalAlt = null; render(); } });
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.id !== "ask") { const btn = { login: "login", signup: "signup", landing: "diagnose" }[ui.screen]; if (btn) { e.preventDefault(); ACT[btn](); } } });
+
+// 세션 (ONRQ-9): 30분 미사용 시 로그아웃, 입력값은 저장돼 있음
+let lastSaveTouch = 0;
+["click", "keydown", "touchstart"].forEach(t => document.addEventListener(t, () => { if (DB.session) { DB.session.last = Date.now(); if (Date.now() - lastSaveTouch > 20000) { lastSaveTouch = Date.now(); save(); } } }, { passive: true }));
+setInterval(() => { if (DB.session && Date.now() - DB.session.last > 30 * 60000) { DB.session = null; save(); openScreen("landing"); toast("30분 동안 사용하지 않아 로그아웃했어요. 입력하던 내용은 저장돼 있어요."); } }, 30000);
+
+// 시작
+
+
+// ===== 외부 배포판 플랫폼 계층 (Vercel + Supabase) =====
+// 위의 앱 코드는 그대로 두고, 저장소·로그인·사용 기록·AI 호출만 이 파일에서 바꿔 끼운다.
+const CFG = { ready: false, ai: false, kakao: false, model: null };
+let sb = null, sbHasSession = false;
+const PENDING_KEY = "moaplan-pending-signup";
+
+async function loadConfig() {
+  try {
+    const r = await fetch("/api/config", { cache: "no-store" });
+    if (r.ok) Object.assign(CFG, await r.json());
+  } catch (e) { }
+  try {
+    if (CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase) {
+      sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+    }
+  } catch (e) { sb = null; }
+  CFG.ready = true;
+}
+const cfgPromise = loadConfig();
+async function authHeader() {
+  if (!sb || !DB.session || DB.session.demo) return {};
+  try { const { data } = await sb.auth.getSession(); return data.session ? { Authorization: "Bearer " + data.session.access_token } : {}; } catch (e) { return {}; }
+}
+
+// ----- AI: 서버(/api/chat)를 거쳐 OpenAI 호환 게이트웨이 호출. 앱의 sample(...) 호출 모양 그대로 -----
+function makeServerSample() {
+  return async (input, opts = {}) => {
+    const messages = typeof input === "string" ? [{ role: "user", content: input }] : input.map(m => ({ role: m.role, content: m.content }));
+    const toolDefs = opts.tools || [];
+    const tools = toolDefs.map(t => ({ type: "function", function: { name: t.name, description: t.description, parameters: t.inputSchema || { type: "object", properties: {} } } }));
+    for (let round = 0; round < 4; round++) {
+      const res = await fetch("/api/chat", {
+        method: "POST", signal: opts.signal,
+        headers: Object.assign({ "Content-Type": "application/json" }, await authHeader()),
+        body: JSON.stringify({ messages, tools: tools.length ? tools : undefined })
+      });
+      if (!res.ok) { const e = new Error("ai_" + res.status); e.code = res.status === 429 ? "rate_limited" : "error"; throw e; }
+      const j = await res.json();
+      const msg = j && j.choices && j.choices[0] && j.choices[0].message;
+      if (!msg) throw new Error("empty");
+      if (msg.tool_calls && msg.tool_calls.length) {
+        messages.push({ role: "assistant", content: msg.content || "", tool_calls: msg.tool_calls });
+        for (const tc of msg.tool_calls) {
+          const tool = toolDefs.find(t => t.name === (tc.function && tc.function.name));
+          let out;
+          try { out = tool ? await tool.execute(JSON.parse((tc.function && tc.function.arguments) || "{}")) : { error: "unknown_tool" }; }
+          catch (e) { out = { error: String(e && e.message || e) }; }
+          messages.push({ role: "tool", tool_call_id: tc.id, content: JSON.stringify(out) });
+        }
+        continue;
+      }
+      const content = Array.isArray(msg.content) ? msg.content.map(c => c.text || "").join("") : (msg.content || "");
+      return { text: content, truncated: false };
+    }
+    throw new Error("too_many_tool_rounds");
+  };
+}
+function getSample() {
+  if (!samplePromise) samplePromise = cfgPromise.then(() => CFG.ai ? makeServerSample() : null);
+  return samplePromise;
+}
+
+// ----- 저장소: 브라우저 캐시 + Supabase user_state -----
+let pushTimer = null;
+function localSave() { try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) { memoryOnly = true; } }
+function remoteOn() { return !!(sb && DB.session && DB.session.uid && !DB.session.demo); }
+function save() {
+  localSave();
+  if (!remoteOn()) return;
+  clearTimeout(pushTimer); pushTimer = setTimeout(pushState, 700);
+}
+async function pushState() {
+  const u = me(); if (!u || !remoteOn()) return;
+  const data = Object.assign({}, u, { pw: null, events: (u.events || []).slice(-300) });
+  const { error } = await sb.from("user_state").upsert({ user_id: DB.session.uid, email: u.email, nick: u.nick, data, updated_at: new Date().toISOString() });
+  if (error) { console.warn("save failed", error); toast("저장에 실패했어요. 인터넷 연결을 확인해 주세요."); }
+}
+window.addEventListener("beforeunload", () => { if (pushTimer) { clearTimeout(pushTimer); pushState(); } });
+
+// ----- 사용 기록: 브라우저 + Supabase events -----
+let evQueue = [], evTimer = null;
+function log(name, props = {}) {
+  const ev = { t: now().getTime(), name, props, anon: anonId };
+  const u = me();
+  if (u) { if (!(u.consent && u.consent.analytics)) return; u.events.push(ev); }
+  else { DB.anon.push(ev); if (DB.anon.length > 200) DB.anon.shift(); }
+  localSave();
+  if (sb && !(DB.session && DB.session.demo)) {
+    evQueue.push({ user_id: (DB.session && DB.session.uid) || null, anon_id: anonId, name, props, client_time: new Date(ev.t).toISOString() });
+    clearTimeout(evTimer); evTimer = setTimeout(flushEvents, 1200);
+  }
+}
+async function flushEvents() {
+  if (!sb || !evQueue.length) return;
+  const batch = evQueue.splice(0, evQueue.length);
+  const { error } = await sb.from("events").insert(batch);
+  if (error) console.warn("events failed", error);
+}
+
+// ----- 로그인 · 가입 -----
+async function afterAuth(user, pending) {
+  const email = (user.email || `kakao_${user.id.slice(0, 8)}@kakao`).toLowerCase();
+  let u = null;
+  try { const { data } = await sb.from("user_state").select("data").eq("user_id", user.id).maybeSingle(); u = data && data.data; } catch (e) { }
+  const meta = user.user_metadata || {};
+  if (!u || !u.email) {
+    const p = pending || {};
+    u = newUser(email, p.nick || meta.nick || meta.name || meta.nickname || "회원", null,
+      p.consent || { t1: 1, t2: 1, t3: 1, analytics: true, notify: false }, (user.app_metadata && user.app_metadata.provider) || "email");
+  }
+  u.email = email;
+  ["blueprints", "purchases", "points", "checkins", "messages", "events", "feedback", "cardsRead"].forEach(k => { if (!Array.isArray(u[k])) u[k] = []; });
+  u.surveys = u.surveys || {}; u.seen = u.seen || {};
+  DB.users = {}; DB.users[email] = u;
+  DB.session = { email, last: Date.now(), uid: user.id };
+  if (u.consent && u.consent.analytics && DB.anon.length) { u.events.push(...DB.anon); DB.anon = []; }
+  localSave(); await pushState();
+  return u;
+}
+function needSb() {
+  if (sb) return true;
+  ui.err.email = ui.err.login = "서버(Supabase)가 아직 연결되지 않았어요. 관리자에게 알려 주세요. 지금은 데모로 둘러볼 수 있어요.";
+  render(); return false;
+}
+ACT.signup = async function () {
+  collect(); ui.err = {};
+  const k = ui.kakao;
+  if (!F.nick || !String(F.nick).trim()) ui.err.nick = "닉네임을 입력해 주세요.";
+  if (!k) {
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(F.email || "")) ui.err.email = "이메일 형식을 확인해 주세요.";
+    if (!F.pw || F.pw.length < 8) ui.err.pw = "비밀번호는 8자 이상이에요.";
+  }
+  if (!F.t1 || !F.t2 || !F.t3) ui.err.terms = "필수 약관 3개에 동의해야 가입할 수 있어요.";
+  if (Object.keys(ui.err).length) return render();
+  if (!needSb()) return;
+  const consent = { t1: 1, t2: 1, t3: 1, analytics: !!F.t4, notify: !!F.t5 };
+  const nickName = String(F.nick).trim();
+  if (k) {
+    try { localStorage.setItem(PENDING_KEY, JSON.stringify({ nick: nickName, consent })); } catch (e) { }
+    const { error } = await sb.auth.signInWithOAuth({ provider: "kakao", options: { redirectTo: location.origin + location.pathname } });
+    if (error) { ui.err.terms = "카카오 로그인을 시작하지 못했어요: " + error.message; render(); }
+    return;
+  }
+  const email = F.email.toLowerCase();
+  toast("가입하는 중…");
+  const { data, error } = await sb.auth.signUp({ email, password: F.pw, options: { data: { nick: nickName } } });
+  if (error) { ui.err.email = /registered|exists/i.test(error.message) ? "이미 가입한 이메일이에요. 로그인해 주세요." : "가입하지 못했어요: " + error.message; return render(); }
+  if (!data.session) {
+    try { localStorage.setItem(PENDING_KEY, JSON.stringify({ nick: nickName, consent })); } catch (e) { }
+    openScreen("login", { email }); toast("메일함에서 인증 링크를 누른 뒤 로그인해 주세요.");
+    return;
+  }
+  await afterAuth(data.user, { nick: nickName, consent });
+  log("signup", { provider: "email" });
+  openFinance1(false);
+};
+ACT.login = async function () {
+  collect(); ui.err = {};
+  const email = (F.email || "").toLowerCase();
+  DB.locks = DB.locks || {};
+  const lk = DB.locks[email] || { fails: 0, until: 0 };
+  if (lk.until > Date.now()) { ui.lockUntil = lk.until; return render(); }
+  if (!needSb()) return;
+  const { data, error } = await sb.auth.signInWithPassword({ email, password: F.pw || "" });
+  if (error) {
+    lk.fails++; if (lk.fails >= 5) { lk.until = Date.now() + 10 * 60000; lk.fails = 0; ui.lockUntil = lk.until; }
+    DB.locks[email] = lk; localSave();
+    ui.err.login = /confirm/i.test(error.message) ? "이메일 인증을 아직 안 했어요. 메일함을 확인해 주세요." : "이메일 또는 비밀번호가 맞지 않습니다.";
+    return render();
+  }
+  DB.locks[email] = { fails: 0, until: 0 };
+  let pending = null; try { pending = JSON.parse(localStorage.getItem(PENDING_KEY) || "null"); localStorage.removeItem(PENDING_KEY); } catch (e) { }
+  await afterAuth(data.user, pending);
+  log("return_visit"); resume();
+};
+ACT.kakao = function () {
+  if (!CFG.kakao) return toast("카카오 로그인은 준비 중이에요. 이메일로 가입해 주세요.");
+  openScreen("signup", {}, { kakao: true });
+};
+ACT.resetPw = async function () {
+  collect();
+  if (!sb || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(F.email || "")) return toast("이메일을 먼저 입력해 주세요.");
+  const { error } = await sb.auth.resetPasswordForEmail(F.email.toLowerCase(), { redirectTo: location.origin });
+  toast(error ? "메일을 보내지 못했어요: " + error.message : "비밀번호 재설정 메일을 보냈어요.");
+};
+async function signOutAll() {
+  clearTimeout(pushTimer); if (remoteOn()) await pushState(); await flushEvents();
+  if (sb) { try { await sb.auth.signOut(); } catch (e) { } }
+  DB.users = {}; DB.session = null; localSave();
+}
+ACT.logout = async function () {
+  await signOutAll(); closeModal(); for (const k in F) delete F[k]; ui.diag = null;
+  openScreen("landing"); toast("로그아웃했어요.");
+};
+ACT.demo = function () {
+  makeDemo(); DB.session.demo = true; localSave();
+  ui.tab = "plan"; openScreen("blueprint"); toast("데모 계정(지민)으로 설계도를 열었어요. 데모는 이 브라우저에만 저장돼요.");
+};
+ACT.deleteDo = async function () {
+  closeModal();
+  if (DB.session && DB.session.demo) { const u = me(); delete DB.users[u.email]; DB.session = null; localSave(); openScreen("landing"); return toast("데모 데이터를 삭제했어요."); }
+  try {
+    const r = await fetch("/api/delete-account", { method: "POST", headers: await authHeader() });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+    DB.anon = []; await signOutAll(); openScreen("landing"); toast("모든 데이터를 삭제했어요.");
+  } catch (e) { toast("삭제하지 못했어요: " + (e.message || e)); }
+};
+const _feedbackSend = ACT.feedbackSend;
+ACT.feedbackSend = function () {
+  const el = document.getElementById("fb"); const t = el ? el.value.trim() : "";
+  if (t && sb && !(DB.session && DB.session.demo)) sb.from("feedback").insert({ user_id: (DB.session && DB.session.uid) || null, anon_id: anonId, content: t.slice(0, 2000), screen: ui.screen }).then(({ error }) => { if (error) console.warn(error); });
+  _feedbackSend();
+};
+
+// 30분 미사용으로 앱이 세션을 지웠으면 Supabase 세션도 끊는다
+setInterval(() => { if (!DB.session && sbHasSession && sb) { sbHasSession = false; sb.auth.signOut(); } }, 15000);
+
+// ----- 시작 -----
+(async function initVercel() {
+  await cfgPromise;
+  log("visit");
+  let restored = false;
+  if (sb) {
+    sb.auth.onAuthStateChange((ev, session) => { sbHasSession = !!session; });
+    try {
+      const { data } = await sb.auth.getSession();
+      if (data.session) {
+        const idle = DB.session && DB.session.last && Date.now() - DB.session.last > 30 * 60000;
+        if (idle) { await sb.auth.signOut(); DB.session = null; }
+        else {
+          let pending = null; try { pending = JSON.parse(localStorage.getItem(PENDING_KEY) || "null"); localStorage.removeItem(PENDING_KEY); } catch (e) { }
+          await afterAuth(data.session.user, pending); restored = true;
+          if (pending) log("signup", { provider: (data.session.user.app_metadata || {}).provider || "email" });
+        }
+      }
+    } catch (e) { }
+  }
+  if (!restored && DB.session && !DB.session.demo) DB.session = null;
+  if (DB.session && DB.session.demo && Date.now() - DB.session.last > 30 * 60000) DB.session = null;
+  if (location.hash && /access_token|error=/.test(location.hash)) { try { history.replaceState(null, "", location.pathname); } catch (e) { } }
+  if (me()) { log("return_visit"); resume(); } else openScreen("landing");
+  getSample().then(s => { ui.aiMode = s ? "claude" : "rule"; const el = document.getElementById("ai-mode"); if (el) el.textContent = s ? `AI 연결됨 (${CFG.model}) · 조정은 규칙 엔진 도구로` : "규칙 기반 코치 (AI 미연결)"; });
+})();
+
+</script></body></html>
