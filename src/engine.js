@@ -220,9 +220,13 @@ function validateProposal(input, currentBp, req) {
     else if (/개별|주식|stock/.test(target)) opts.stockPct = 0;
     else return no("뺄 수 있는 항목은 개별 주식, 코인이에요.");
   } else if (t === "ratio" && /안전|위험|risk|safe/.test(target)) {
-    const riskPct = /안전|safe/.test(target) ? 100 - v : v;
+    // '안전·위험' / '위험'은 value = 위험자산 %. 대상이 '안전'만일 때만 value = 안전자산 %로 읽는다.
+    if (v == null || isNaN(v)) return no("바꿀 비율(%)을 알려 주세요.");
+    const safeOnly = /안전|safe/.test(target) && !/위험|risk/.test(target);
+    const riskPct = round(safeOnly ? 100 - v : v);
+    if (riskPct < 0 || riskPct > 100) return no("비율은 0~100% 사이로 정할 수 있어요.");
+    // 상한은 올리는 쪽만 막는다. 낮추는 건 언제나 허용.
     if (riskPct > type.risk) return no(`${type.name}의 위험자산 상한은 ${type.risk}%예요. 더 올리려면 투자 성향을 바꿔 주세요.`);
-    if (riskPct < 0) return no("비율은 0~100% 사이로 정할 수 있어요.");
     opts.riskPct = riskPct;
   } else if (t === "long_term_amount") {
     if (v < 0) return no("금액은 0 이상이어야 해요.");

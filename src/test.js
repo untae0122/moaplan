@@ -16,6 +16,16 @@ let v = E.validateProposal({ ...base, goal: wed }, b, { change_type: "ratio", ta
 ok("6 ratio", v.allowed && v.after.overseas === 13 && v.after.domestic === 3, v);
 v = E.validateProposal({ ...base, goal: wed }, b, { change_type: "add_asset", target: "코인" });
 ok("7 coin denied", !v.allowed, v);
+// 피드백 1: 위험자산 비중 낮추기는 상한 안이라 허용돼야 한다
+const g = { ...base, goal: wed };
+v = E.validateProposal(g, b, { change_type: "ratio", target: "안전·위험", value: 30 });
+ok("9 lower risk 40→30 allowed", v.allowed && v.after.riskPct === 30 && v.after.risky === 12, v);
+v = E.validateProposal(g, b, { change_type: "ratio", target: "안전·위험", value: 20 });
+ok("10 lower risk 40→20 allowed", v.allowed && v.after.riskPct === 20, v);
+v = E.validateProposal(g, b, { change_type: "ratio", target: "안전자산", value: 70 });
+ok("11 safe-only target 70% → risk 30", v.allowed && v.after.riskPct === 30, v);
+v = E.validateProposal(g, b, { change_type: "ratio", target: "안전·위험", value: 50 });
+ok("12 raise above cap denied", !v.allowed && /상한/.test(v.reason), v);
 const d = E.diagnose(280, 165, 800);
 ok("8 diagnose", d.S === 115 && Math.abs(d.tenYear - 17150) < 10, d);
 ok("risk 60", E.classifyRisk([15, 10, 15, 15, 5]).type.name === "위험중립형", 0);

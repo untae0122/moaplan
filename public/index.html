@@ -254,8 +254,8 @@ table.log{width:100%;border-collapse:collapse;font-size:12px}
 table.log td,table.log th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
 
 /* landing */
-.landing{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:stretch}
-.landhero{background:linear-gradient(160deg,#1C2E50 0%,var(--navy) 45%,#1F4C9C 100%);color:#fff;border-radius:28px;padding:40px;display:flex;flex-direction:column;min-height:560px;position:relative;overflow:hidden}
+.landing{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.landhero{background:linear-gradient(160deg,#1C2E50 0%,var(--navy) 45%,#1F4C9C 100%);color:#fff;border-radius:28px;padding:40px;display:flex;flex-direction:column;min-height:560px;position:sticky;top:24px;overflow:hidden}
 .landhero::after{content:"";position:absolute;right:-90px;bottom:-90px;width:320px;height:320px;border-radius:50%;border:50px solid rgba(143,180,240,.10)}
 .landhero h1{font-size:40px;line-height:1.2;letter-spacing:-.03em;font-weight:800;margin-top:auto}
 .landhero p{color:rgba(255,255,255,.75);margin-top:14px;font-size:15px}
@@ -278,7 +278,7 @@ table.log td,table.log th{border-bottom:1px solid var(--line);padding:6px;text-a
   .foot{padding-bottom:110px}
   .g2,.g3,.g-main,.landing{grid-template-columns:1fr}
   h1.hero{font-size:26px}
-  .landhero{min-height:auto;padding:28px}
+  .landhero{min-height:auto;padding:28px;position:relative;top:auto}
   .landhero h1{font-size:30px;margin-top:40px}
   .chat{height:calc(100vh - 210px)}
   .herocard .big{font-size:34px}
@@ -542,9 +542,13 @@ function validateProposal(input, currentBp, req) {
     else if (/개별|주식|stock/.test(target)) opts.stockPct = 0;
     else return no("뺄 수 있는 항목은 개별 주식, 코인이에요.");
   } else if (t === "ratio" && /안전|위험|risk|safe/.test(target)) {
-    const riskPct = /안전|safe/.test(target) ? 100 - v : v;
+    // '안전·위험' / '위험'은 value = 위험자산 %. 대상이 '안전'만일 때만 value = 안전자산 %로 읽는다.
+    if (v == null || isNaN(v)) return no("바꿀 비율(%)을 알려 주세요.");
+    const safeOnly = /안전|safe/.test(target) && !/위험|risk/.test(target);
+    const riskPct = round(safeOnly ? 100 - v : v);
+    if (riskPct < 0 || riskPct > 100) return no("비율은 0~100% 사이로 정할 수 있어요.");
+    // 상한은 올리는 쪽만 막는다. 낮추는 건 언제나 허용.
     if (riskPct > type.risk) return no(`${type.name}의 위험자산 상한은 ${type.risk}%예요. 더 올리려면 투자 성향을 바꿔 주세요.`);
-    if (riskPct < 0) return no("비율은 0~100% 사이로 정할 수 있어요.");
     opts.riskPct = riskPct;
   } else if (t === "long_term_amount") {
     if (v < 0) return no("금액은 0 이상이어야 해요.");
@@ -870,7 +874,7 @@ function scrLanding() {
       ${numField("spend", "한 달 지출", { ph: "165", help: "월세·관리비·통신비·보험 같은 고정 지출과 식비·교통·여가 같은 생활비를 모두 더해요." })}
       ${numField("saved", "모아 둔 돈", { ph: "800", help: "예적금·통장 잔고·투자금을 대략 합친 금액이면 충분해요." })}
       <div class="row mt20"><button class="btn primary" style="flex:1" data-act="diagnose">계산하기</button><button class="btn ghost" data-act="fillDiag">예시 값</button></div>
-      ${result}
+      <div id="diag-res">${result}</div>
     </div></div>`, true);
 }
 function miniGrowth(d) {
@@ -1525,7 +1529,8 @@ const PRODUCT_RE = /(삼성|하이닉스|테슬라|애플|엔비디아|비트코
 function localAnswer(u, bp, q) {
   const r = bp.result, t = RULES.types[r.typeIndex], input = inputFor(u, r.opts);
   const doProp = req => { const v = validateProposal(input, r, req); return { v, p: mkProposal(req, v, r) }; };
-  const propText = (v, what) => v.allowed ? `${what}으로 다시 계산했어요. ${v.reason}. 아래 변경안을 보고 '적용하기'를 누르면 설계도가 바뀌어요.` : v.reason;
+  const ro = w => { const c = w.charCodeAt(w.length - 1), j = (c - 0xac00) % 28; return w + (c >= 0xac00 && c <= 0xd7a3 && j && j !== 8 ? "으로" : "로"); };
+  const propText = (v, what) => v.allowed ? `${ro(what)} 다시 계산했어요. ${v.reason}. 아래 변경안을 보고 '적용하기'를 누르면 설계도가 바뀌어요.` : v.reason;
   if (PRODUCT_RE.test(q)) return { text: `특정 상품이나 종목, 코인 이름은 추천하지 않아요. 모아플랜은 자산 종류와 비중까지만 안내해요. 지금 설계도에서는 해외 지수형 ${r.overseas}만 원, 국내 지수형 ${r.domestic}만 원처럼 종류별 금액을 정해 두었으니, 상품은 수수료가 낮은 것을 직접 골라 매달 같은 날 나눠 사면 돼요.` };
   if (/코인/.test(q)) {
     if (/(빼|제외|없애|그만)/.test(q)) { const { v, p } = doProp({ change_type: "remove_asset", target: "코인" }); return { text: propText(v, "코인을 뺀 설계도"), proposal: p }; }
@@ -1540,7 +1545,7 @@ function localAnswer(u, bp, q) {
   if (/해외/.test(q) && /(늘|많|높|올)/.test(q)) { const { v, p } = doProp({ change_type: "ratio", target: "해외·국내", value: 80 }); return { text: `위험자산 ${r.risky}만 원은 그대로 두고, 해외 : 국내를 80 : 20으로 바꿔 봤어요. 해외 비중이 커지면 환율 영향도 커져요. ${v.allowed ? v.reason + ". 아래 변경안을 보고 적용할지 정해 주세요." : v.reason}`, proposal: p }; }
   if (/국내/.test(q) && /(늘|많|높|올)/.test(q)) { const { v, p } = doProp({ change_type: "ratio", target: "해외·국내", value: 40 }); return { text: `위험자산 ${r.risky}만 원은 그대로, 해외 : 국내를 40 : 60으로 바꿔 봤어요. ${v.allowed ? v.reason + "." : v.reason}`, proposal: p }; }
   if (/(위험|공격|투자).*(늘|높|올)|더\s*공격/.test(q)) { const { v, p } = doProp({ change_type: "ratio", target: "안전·위험", value: Math.min(100, r.riskPct + 20) }); return { text: v.allowed ? propText(v, "위험자산 비중을 올린 설계도") : `${v.reason}`, proposal: p }; }
-  if (/(안전).*(늘|높)|(위험).*(줄|낮)|덜\s*위험/.test(q)) { const { v, p } = doProp({ change_type: "ratio", target: "안전·위험", value: Math.max(0, r.riskPct - 20) }); return { text: propText(v, `위험자산을 ${Math.max(0, r.riskPct - 20)}%로 낮춘 설계도`), proposal: p }; }
+  if (/(안전).*(늘|높)|(위험).*(줄|낮)|덜\s*위험/.test(q)) { const { v, p } = doProp({ change_type: "ratio", target: "안전·위험", value: Math.max(0, r.riskPct - 10) }); return { text: propText(v, `위험자산을 ${r.riskPct}%에서 ${Math.max(0, r.riskPct - 10)}%로 낮춘 설계도`), proposal: p }; }
   const mm = q.match(/(\d+)\s*만/);
   if (/장기/.test(q) && mm) { const { v, p } = doProp({ change_type: "long_term_amount", target: "장기", value: Number(mm[1]) }); return { text: propText(v, `장기 투자 월 ${mm[1]}만 원`), proposal: p }; }
   if (/(맞추|이탈|틀어|비중이.*(많|적))/.test(q)) return { text: `실제 비중이 설계에서 벌어지면 새로 넣는 돈으로 맞추는 게 가장 간단해요. 위험자산이 많아졌다면 다음 달 장기 투자 ${r.L}만 원을 안전자산 쪽에 먼저 넣고, 적어졌다면 위험자산 쪽에 먼저 넣어요. 설계 비중은 안전 ${100 - r.riskPct}% · 위험 ${r.riskPct}%예요.` };
@@ -1584,7 +1589,7 @@ ${hist || "(없음)"}
 [질문] ${q}`;
       const res = await withTimeout(sample(prompt, { signal: ctrl.signal, cache: false, tools: [{
         name: "adjust_blueprint",
-        description: "설계도 조정안을 규칙 엔진으로 계산하고 성향 상한을 검사한다. change_type: ratio(비율 변경) | add_asset(자산 추가) | remove_asset(자산 빼기) | long_term_amount(장기 투자 월 금액). target: '해외·국내'(value=해외 비율 %), '안전·위험'(value=위험자산 비율 %), '개별주식'(value=위험자산 중 %, 최대 20), '코인'(value=위험자산 중 %, 최대 10), '장기'(value=만 원).",
+        description: "설계도 조정안을 규칙 엔진으로 계산하고 성향 상한을 검사한다. change_type: ratio(비율 변경) | add_asset(자산 추가) | remove_asset(자산 빼기) | long_term_amount(장기 투자 월 금액). target: '해외·국내'(value=해외 비율 %), '안전·위험'(value=바꾼 뒤 장기 투자 중 위험자산 비율 %. 안전자산을 늘리려면 지금보다 작은 값, 예: 40→30), '개별주식'(value=위험자산 중 %, 최대 20), '코인'(value=위험자산 중 %, 최대 10), '장기'(value=만 원).",
         inputSchema: { type: "object", properties: { change_type: { type: "string", enum: ["ratio", "add_asset", "remove_asset", "long_term_amount"] }, target: { type: "string" }, value: { type: "number" } }, required: ["change_type", "target"] },
         execute: async (inp) => { const v = validateProposal(input, r, inp); prop = mkProposal(inp, v, r); return { allowed: v.allowed, reason: v.reason, before: prop.before, after: prop.after }; }
       }] }), 35000, ctrl);
@@ -1676,6 +1681,8 @@ function ija(w) { const c = w.charCodeAt(w.length - 1); return w + ((c >= 0xac00
 
 function openScreen(screen, fill = {}, extra = {}) {
   for (const k in F) delete F[k];
+  // 랜딩으로 돌아오면 결과를 만든 입력값도 함께 되살린다 (입력칸과 결과가 따로 놀지 않게)
+  if (screen === "landing" && ui.diag && ui.diag.in && fill.income == null) fill = Object.assign({}, ui.diag.in, fill);
   Object.assign(F, fill); ui.err = {}; ui.confirm = {}; Object.assign(ui, extra);
   ui.screen = screen; render(); window.scrollTo(0, 0);
   if (!navFromHash) { try { if (location.hash !== "#m-" + screen) location.hash = "m-" + screen; } catch (e) { } }
@@ -1794,6 +1801,7 @@ const ACT = {
     collect(); ui.err = {};
     if (!requirePos(["income"], false) | !requirePos(["spend", "saved"])) { ui.diag = null; return render(); }
     ui.diag = diagnose(F.income, F.spend, F.saved);
+    ui.diag.in = { income: F.income, spend: F.spend, saved: F.saved };
     DB.lastDiag = { income: F.income, spend: F.spend, saved: F.saved }; save();
     log("free_diag_used", { S: ui.diag.S, spendFirst: ui.diag.spendFirst }); render();
   },
@@ -2050,6 +2058,19 @@ document.addEventListener("submit", e => {
 });
 document.addEventListener("input", e => {
   const el = e.target;
+  // 값을 고치면 그 칸의 오류 문구를 바로 지운다
+  const fk = el.dataset.f;
+  if (fk && ui.err[fk] && String(el.value).trim() !== "") {
+    delete ui.err[fk];
+    const box = el.closest(".field"), er = box && box.querySelector(":scope > .err");
+    if (er) er.remove();
+  }
+  // 랜딩: 입력이 바뀌면 이전 결과는 숨기고 다시 계산하도록 안내
+  if (ui.screen === "landing" && ["income", "spend", "saved"].includes(fk) && ui.diag) {
+    ui.diag = null;
+    const res = document.getElementById("diag-res");
+    if (res) res.innerHTML = `<div class="xs mute mt16">값이 바뀌었어요. 계산하기를 눌러 다시 확인해 주세요.</div>`;
+  }
   if (el.dataset.live === "slider") {
     ui.slider = Number(el.value);
     const bp = activeBp();

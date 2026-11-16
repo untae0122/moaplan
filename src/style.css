@@ -247,8 +247,8 @@ table.log{width:100%;border-collapse:collapse;font-size:12px}
 table.log td,table.log th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
 
 /* landing */
-.landing{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:stretch}
-.landhero{background:linear-gradient(160deg,#1C2E50 0%,var(--navy) 45%,#1F4C9C 100%);color:#fff;border-radius:28px;padding:40px;display:flex;flex-direction:column;min-height:560px;position:relative;overflow:hidden}
+.landing{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.landhero{background:linear-gradient(160deg,#1C2E50 0%,var(--navy) 45%,#1F4C9C 100%);color:#fff;border-radius:28px;padding:40px;display:flex;flex-direction:column;min-height:560px;position:sticky;top:24px;overflow:hidden}
 .landhero::after{content:"";position:absolute;right:-90px;bottom:-90px;width:320px;height:320px;border-radius:50%;border:50px solid rgba(143,180,240,.10)}
 .landhero h1{font-size:40px;line-height:1.2;letter-spacing:-.03em;font-weight:800;margin-top:auto}
 .landhero p{color:rgba(255,255,255,.75);margin-top:14px;font-size:15px}
@@ -271,7 +271,7 @@ table.log td,table.log th{border-bottom:1px solid var(--line);padding:6px;text-a
   .foot{padding-bottom:110px}
   .g2,.g3,.g-main,.landing{grid-template-columns:1fr}
   h1.hero{font-size:26px}
-  .landhero{min-height:auto;padding:28px}
+  .landhero{min-height:auto;padding:28px;position:relative;top:auto}
   .landhero h1{font-size:30px;margin-top:40px}
   .chat{height:calc(100vh - 210px)}
   .herocard .big{font-size:34px}

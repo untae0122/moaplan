@@ -14,6 +14,8 @@ function ija(w) { const c = w.charCodeAt(w.length - 1); return w + ((c >= 0xac00
 
 function openScreen(screen, fill = {}, extra = {}) {
   for (const k in F) delete F[k];
+  // 랜딩으로 돌아오면 결과를 만든 입력값도 함께 되살린다 (입력칸과 결과가 따로 놀지 않게)
+  if (screen === "landing" && ui.diag && ui.diag.in && fill.income == null) fill = Object.assign({}, ui.diag.in, fill);
   Object.assign(F, fill); ui.err = {}; ui.confirm = {}; Object.assign(ui, extra);
   ui.screen = screen; render(); window.scrollTo(0, 0);
   if (!navFromHash) { try { if (location.hash !== "#m-" + screen) location.hash = "m-" + screen; } catch (e) { } }
@@ -132,6 +134,7 @@ const ACT = {
     collect(); ui.err = {};
     if (!requirePos(["income"], false) | !requirePos(["spend", "saved"])) { ui.diag = null; return render(); }
     ui.diag = diagnose(F.income, F.spend, F.saved);
+    ui.diag.in = { income: F.income, spend: F.spend, saved: F.saved };
     DB.lastDiag = { income: F.income, spend: F.spend, saved: F.saved }; save();
     log("free_diag_used", { S: ui.diag.S, spendFirst: ui.diag.spendFirst }); render();
   },
@@ -388,6 +391,19 @@ document.addEventListener("submit", e => {
 });
 document.addEventListener("input", e => {
   const el = e.target;
+  // 값을 고치면 그 칸의 오류 문구를 바로 지운다
+  const fk = el.dataset.f;
+  if (fk && ui.err[fk] && String(el.value).trim() !== "") {
+    delete ui.err[fk];
+    const box = el.closest(".field"), er = box && box.querySelector(":scope > .err");
+    if (er) er.remove();
+  }
+  // 랜딩: 입력이 바뀌면 이전 결과는 숨기고 다시 계산하도록 안내
+  if (ui.screen === "landing" && ["income", "spend", "saved"].includes(fk) && ui.diag) {
+    ui.diag = null;
+    const res = document.getElementById("diag-res");
+    if (res) res.innerHTML = `<div class="xs mute mt16">값이 바뀌었어요. 계산하기를 눌러 다시 확인해 주세요.</div>`;
+  }
   if (el.dataset.live === "slider") {
     ui.slider = Number(el.value);
     const bp = activeBp();

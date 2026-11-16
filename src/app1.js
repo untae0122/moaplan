@@ -307,7 +307,7 @@ function scrLanding() {
       ${numField("spend", "한 달 지출", { ph: "165", help: "월세·관리비·통신비·보험 같은 고정 지출과 식비·교통·여가 같은 생활비를 모두 더해요." })}
       ${numField("saved", "모아 둔 돈", { ph: "800", help: "예적금·통장 잔고·투자금을 대략 합친 금액이면 충분해요." })}
       <div class="row mt20"><button class="btn primary" style="flex:1" data-act="diagnose">계산하기</button><button class="btn ghost" data-act="fillDiag">예시 값</button></div>
-      ${result}
+      <div id="diag-res">${result}</div>
     </div></div>`, true);
 }
 function miniGrowth(d) {

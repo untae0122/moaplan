@@ -205,7 +205,8 @@ const PRODUCT_RE = /(삼성|하이닉스|테슬라|애플|엔비디아|비트코
 function localAnswer(u, bp, q) {
   const r = bp.result, t = RULES.types[r.typeIndex], input = inputFor(u, r.opts);
   const doProp = req => { const v = validateProposal(input, r, req); return { v, p: mkProposal(req, v, r) }; };
-  const propText = (v, what) => v.allowed ? `${what}으로 다시 계산했어요. ${v.reason}. 아래 변경안을 보고 '적용하기'를 누르면 설계도가 바뀌어요.` : v.reason;
+  const ro = w => { const c = w.charCodeAt(w.length - 1), j = (c - 0xac00) % 28; return w + (c >= 0xac00 && c <= 0xd7a3 && j && j !== 8 ? "으로" : "로"); };
+  const propText = (v, what) => v.allowed ? `${ro(what)} 다시 계산했어요. ${v.reason}. 아래 변경안을 보고 '적용하기'를 누르면 설계도가 바뀌어요.` : v.reason;
   if (PRODUCT_RE.test(q)) return { text: `특정 상품이나 종목, 코인 이름은 추천하지 않아요. 모아플랜은 자산 종류와 비중까지만 안내해요. 지금 설계도에서는 해외 지수형 ${r.overseas}만 원, 국내 지수형 ${r.domestic}만 원처럼 종류별 금액을 정해 두었으니, 상품은 수수료가 낮은 것을 직접 골라 매달 같은 날 나눠 사면 돼요.` };
   if (/코인/.test(q)) {
     if (/(빼|제외|없애|그만)/.test(q)) { const { v, p } = doProp({ change_type: "remove_asset", target: "코인" }); return { text: propText(v, "코인을 뺀 설계도"), proposal: p }; }
@@ -220,7 +221,7 @@ function localAnswer(u, bp, q) {
   if (/해외/.test(q) && /(늘|많|높|올)/.test(q)) { const { v, p } = doProp({ change_type: "ratio", target: "해외·국내", value: 80 }); return { text: `위험자산 ${r.risky}만 원은 그대로 두고, 해외 : 국내를 80 : 20으로 바꿔 봤어요. 해외 비중이 커지면 환율 영향도 커져요. ${v.allowed ? v.reason + ". 아래 변경안을 보고 적용할지 정해 주세요." : v.reason}`, proposal: p }; }
   if (/국내/.test(q) && /(늘|많|높|올)/.test(q)) { const { v, p } = doProp({ change_type: "ratio", target: "해외·국내", value: 40 }); return { text: `위험자산 ${r.risky}만 원은 그대로, 해외 : 국내를 40 : 60으로 바꿔 봤어요. ${v.allowed ? v.reason + "." : v.reason}`, proposal: p }; }
   if (/(위험|공격|투자).*(늘|높|올)|더\s*공격/.test(q)) { const { v, p } = doProp({ change_type: "ratio", target: "안전·위험", value: Math.min(100, r.riskPct + 20) }); return { text: v.allowed ? propText(v, "위험자산 비중을 올린 설계도") : `${v.reason}`, proposal: p }; }
-  if (/(안전).*(늘|높)|(위험).*(줄|낮)|덜\s*위험/.test(q)) { const { v, p } = doProp({ change_type: "ratio", target: "안전·위험", value: Math.max(0, r.riskPct - 20) }); return { text: propText(v, `위험자산을 ${Math.max(0, r.riskPct - 20)}%로 낮춘 설계도`), proposal: p }; }
+  if (/(안전).*(늘|높)|(위험).*(줄|낮)|덜\s*위험/.test(q)) { const { v, p } = doProp({ change_type: "ratio", target: "안전·위험", value: Math.max(0, r.riskPct - 10) }); return { text: propText(v, `위험자산을 ${r.riskPct}%에서 ${Math.max(0, r.riskPct - 10)}%로 낮춘 설계도`), proposal: p }; }
   const mm = q.match(/(\d+)\s*만/);
   if (/장기/.test(q) && mm) { const { v, p } = doProp({ change_type: "long_term_amount", target: "장기", value: Number(mm[1]) }); return { text: propText(v, `장기 투자 월 ${mm[1]}만 원`), proposal: p }; }
   if (/(맞추|이탈|틀어|비중이.*(많|적))/.test(q)) return { text: `실제 비중이 설계에서 벌어지면 새로 넣는 돈으로 맞추는 게 가장 간단해요. 위험자산이 많아졌다면 다음 달 장기 투자 ${r.L}만 원을 안전자산 쪽에 먼저 넣고, 적어졌다면 위험자산 쪽에 먼저 넣어요. 설계 비중은 안전 ${100 - r.riskPct}% · 위험 ${r.riskPct}%예요.` };
@@ -264,7 +265,7 @@ ${hist || "(없음)"}
 [질문] ${q}`;
       const res = await withTimeout(sample(prompt, { signal: ctrl.signal, cache: false, tools: [{
         name: "adjust_blueprint",
-        description: "설계도 조정안을 규칙 엔진으로 계산하고 성향 상한을 검사한다. change_type: ratio(비율 변경) | add_asset(자산 추가) | remove_asset(자산 빼기) | long_term_amount(장기 투자 월 금액). target: '해외·국내'(value=해외 비율 %), '안전·위험'(value=위험자산 비율 %), '개별주식'(value=위험자산 중 %, 최대 20), '코인'(value=위험자산 중 %, 최대 10), '장기'(value=만 원).",
+        description: "설계도 조정안을 규칙 엔진으로 계산하고 성향 상한을 검사한다. change_type: ratio(비율 변경) | add_asset(자산 추가) | remove_asset(자산 빼기) | long_term_amount(장기 투자 월 금액). target: '해외·국내'(value=해외 비율 %), '안전·위험'(value=바꾼 뒤 장기 투자 중 위험자산 비율 %. 안전자산을 늘리려면 지금보다 작은 값, 예: 40→30), '개별주식'(value=위험자산 중 %, 최대 20), '코인'(value=위험자산 중 %, 최대 10), '장기'(value=만 원).",
         inputSchema: { type: "object", properties: { change_type: { type: "string", enum: ["ratio", "add_asset", "remove_asset", "long_term_amount"] }, target: { type: "string" }, value: { type: "number" } }, required: ["change_type", "target"] },
         execute: async (inp) => { const v = validateProposal(input, r, inp); prop = mkProposal(inp, v, r); return { allowed: v.allowed, reason: v.reason, before: prop.before, after: prop.after }; }
       }] }), 15000, ctrl);
